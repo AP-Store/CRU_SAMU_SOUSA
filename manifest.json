@@ -10,16 +10,16 @@
   "theme_color": "#0F172A",
   "icons": [
     {
-      "src": "/Central-de-Regulacao-Regional-SAMU-Sousa-PB/icon-192.png",
+      "src": "/Central-de-Regulacao-Regional-SAMU-Sousa-PB/icon-samu.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/Central-de-Regulacao-Regional-SAMU-Sousa-PB/icon-512.png",
+      "src": "/Central-de-Regulacao-Regional-SAMU-Sousa-PB/icon-samu.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
