@@ -9,6 +9,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Central de Regulação Samu Regional Sousa-PB | e-SUS SAMU 192 (CNES 3783618)</title>
 
+    <!-- PWA Manifest & Apple Touch Icon -->
+    <link rel="manifest" href="/Central-de-Regulacao-Regional-SAMU-Sousa-PB/manifest.json">
+    <link rel="apple-touch-icon" href="/Central-de-Regulacao-Regional-SAMU-Sousa-PB/icon-samu.png">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -1130,6 +1134,7 @@
 1. CONFIGURAÇÃO DA IMPLANTAÇÃO (/exec) & STORAGE KEYS
         ===================================================================== */
         const URL_WEBAPP_EXEC = 'https://script.google.com/macros/s/AKfycbyM3TGlpI9naM-hgZhCZ98FRaHUiQI2tNbP0cFtviZtH01xy2aidtsbrDPgBwXUgmbYfw/exec';
+        const PWA_BASE_PATH = '/Central-de-Regulacao-Regional-SAMU-Sousa-PB/';
 
         const STORAGE_KEYS = {
             USERS: 'samu_sousa_users_v3',
@@ -2731,8 +2736,19 @@
         }
 
         /* =====================================================================
-10. INITIALIZATION & POLLING
+10. INITIALIZATION, SERVICE WORKER & POLLING
         ===================================================================== */
+        function registerPwaServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`).catch(() => {
+                        // Ignora falhas de registro em ambientes locais não servidos por HTTPS/GitHub Pages
+                    });
+                });
+            }
+        }
+        registerPwaServiceWorker();
+
         window.onload = async function () {
             const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
             applyTheme(savedTheme);
