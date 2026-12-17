@@ -1,9 +1,10 @@
-const CACHE_NAME = 'samu-sousa-pwa-v1';
+const CACHE_NAME = 'samu-sousa-pwa-v2';
 const BASE_PATH = '/Central-de-Regulacao-Regional-SAMU-Sousa-PB/';
 const STATIC_ASSETS = [
   BASE_PATH,
   `${BASE_PATH}index.html`,
-  `${BASE_PATH}manifest.json`
+  `${BASE_PATH}manifest.json`,
+  `${BASE_PATH}icon-samu.png`
 ];
 
 self.addEventListener('install', event => {
@@ -31,13 +32,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Nunca faz cache das requisições da API do Google Apps Script
   if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
     event.respondWith(fetch(event.request));
     return;
   }
 
-  // Para o próprio app no GitHub Pages: tenta rede e cai no cache se estiver sem conexão
   if (url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH)) {
     event.respondWith(
       fetch(event.request)
