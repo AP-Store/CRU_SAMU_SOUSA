@@ -1,5 +1,5 @@
-const CACHE_NAME = 'samu-sousa-pwa-v2';
-const BASE_PATH = '/Central-de-Regulacao-Regional-SAMU-Sousa-PB/';
+const CACHE_NAME = 'cru-samu-sousa-pwa-v3';
+const BASE_PATH = '/CRU_SAMU_SOUSA/';
 const STATIC_ASSETS = [
   BASE_PATH,
   `${BASE_PATH}index.html`,
