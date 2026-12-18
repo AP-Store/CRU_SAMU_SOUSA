@@ -263,7 +263,14 @@
                 <div id="radio-occurrences-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             </div>
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
-                <div class="border-b border-slate-200 dark:border-slate-800 pb-3 mb-4"><h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-truck-medical text-emerald-500"></i><span>Frota Operacional Ativa • Central de Regulação Samu Regional Sousa-PB</span></h3></div>
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-truck-medical text-emerald-500"></i><span>Frota Operacional Ativa • Central de Regulação Samu Regional Sousa-PB</span></h3>
+                        <p class="text-xs text-slate-500">Altere o status operacional (Disponível, Indisponível, Baixada, Manutenção) e filtre por situação</p>
+                    </div>
+                    <div id="fleet-status-summary" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono"></div>
+                </div>
+                <div id="fleet-status-filters" class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-slate-800/80"></div>
                 <div id="fleet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
             </div>
         </section>
@@ -465,8 +472,26 @@
         const PWA_BASE_PATH = '/CRU_SAMU_SOUSA/';
         const STORAGE_KEYS = { USERS: 'samu_sousa_users_v4', FLEET: 'samu_sousa_fleet_v4', OCCURRENCES: 'samu_sousa_occurrences_v4', MUNICIPALITIES: 'samu_sousa_municipalities_v4', CIDS: 'samu_sousa_cids_v4', DESTINATIONS: 'samu_sousa_destinations_v4', OPERATOR: 'samu_sousa_operator_v4', THEME: 'samu_sousa_theme_v4' };
         const CLOSING_DECISIONS = new Set(['Orientação Médica (Encerrar)', 'Chamado Improcedente / Trote (Encerrar)']);
+        const FLEET_MANUAL_STATUSES = ['Disponível na Base', 'Indisponível', 'Baixada', 'Manutenção'];
+        const FLEET_ALL_STATUSES = ['Disponível na Base', 'Despachada (QTI)', 'No Local (QTH)', 'Em Transporte para Destino', 'Retornando (QTA)', 'Indisponível', 'Baixada', 'Manutenção'];
+        let fleetStatusFilter = 'TODOS';
+
         function isClosingDecision(d) { const v = String(d || '').trim(); return CLOSING_DECISIONS.has(v) || v.includes('(Encerrar)'); }
         function escapeHtml(v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+        function getFleetStatusTheme(status) {
+            const themes = {
+                'Disponível na Base': { card: 'bg-emerald-950/20 border-emerald-500/60', bar: 'bg-emerald-500', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', dot: 'bg-emerald-400', short: 'Disponível' },
+                'Despachada (QTI)': { card: 'bg-amber-950/25 border-amber-500/70', bar: 'bg-amber-500', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/40', dot: 'bg-amber-400', short: 'QTI' },
+                'No Local (QTH)': { card: 'bg-sky-950/25 border-sky-500/70', bar: 'bg-sky-500', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/40', dot: 'bg-sky-400', short: 'QTH' },
+                'Em Transporte para Destino': { card: 'bg-indigo-950/25 border-indigo-500/70', bar: 'bg-indigo-500', badge: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40', dot: 'bg-indigo-400', short: 'Transporte' },
+                'Retornando (QTA)': { card: 'bg-violet-950/25 border-violet-500/70', bar: 'bg-violet-500', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/40', dot: 'bg-violet-400', short: 'QTA' },
+                'Indisponível': { card: 'bg-slate-900/90 border-slate-500/70', bar: 'bg-slate-400', badge: 'bg-slate-500/20 text-slate-200 border-slate-400/40', dot: 'bg-slate-300', short: 'Indisponível' },
+                'Baixada': { card: 'bg-red-950/30 border-red-500/75', bar: 'bg-red-600', badge: 'bg-red-500/20 text-red-300 border-red-500/50', dot: 'bg-red-500', short: 'Baixada' },
+                'Manutenção': { card: 'bg-orange-950/30 border-orange-500/75', bar: 'bg-orange-500', badge: 'bg-orange-500/20 text-orange-300 border-orange-500/50', dot: 'bg-orange-400', short: 'Manutenção' }
+            };
+            return themes[status] || themes['Disponível na Base'];
+        }
 
         const DEFAULT_USERS = [{ id: 'usr-admin-master', name: 'Coordenação Geral Sousa-PB', role: 'ADMIN', username: 'admin', password: '1234', registro: 'ADM-3783618', turno: 'Administrativo / 24h', active: true }];
         const DEFAULT_FLEET = [
@@ -701,8 +726,8 @@
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             const currentIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
             document.getElementById('dispatch-modal-info').innerHTML = `<div class="font-bold">${escapeHtml(occ.id)} • ${escapeHtml(occ.municipio)}</div><div>${escapeHtml(formatFullAddress(occ))}</div><div class="text-amber-400">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</div>`;
-            const available = fleet.filter(v => v.active && v.status === 'Disponível na Base' && !currentIds.includes(v.id));
-            document.getElementById('dispatch-vehicle-list').innerHTML = available.length === 0 ? '<p class="text-xs text-red-400">Nenhuma viatura disponível.</p>' : available.map(v => `<label class="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between cursor-pointer gap-3"><div class="flex items-center gap-3"><input type="checkbox" name="dispatch-vtr-check" value="${escapeHtml(v.id)}" class="w-4 h-4 accent-samu-orange"><span class="text-xs font-bold">${escapeHtml(v.name)}</span></div><span class="text-[11px] font-bold text-emerald-400">Disponível</span></label>`).join('');
+            const available = fleet.filter(v => v.active && v.status === 'Disponível na Base' && !v.currentOccId && !currentIds.includes(v.id));
+            document.getElementById('dispatch-vehicle-list').innerHTML = available.length === 0 ? '<p class="text-xs text-red-400">Nenhuma viatura disponível na base no momento (viaturas em missão, indisponíveis, baixadas ou em manutenção não são exibidas).</p>' : available.map(v => `<label class="w-full p-3 rounded-xl bg-slate-950 border border-emerald-500/40 flex items-center justify-between cursor-pointer gap-3"><div class="flex items-center gap-3"><input type="checkbox" name="dispatch-vtr-check" value="${escapeHtml(v.id)}" class="w-4 h-4 accent-samu-orange"><span class="text-xs font-bold">${escapeHtml(v.name)}</span></div><span class="text-[11px] font-bold text-emerald-400">Disponível</span></label>`).join('');
             const m = document.getElementById('dispatch-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeDispatchModal() { activeDispatchOccId = null; activeDispatchIsSupport = false; const m = document.getElementById('dispatch-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
@@ -710,7 +735,7 @@
             if (!activeDispatchOccId || !currentOperator) return;
             const occ = occurrences.find(o => o.id === activeDispatchOccId);
             const checkedIds = Array.from(document.querySelectorAll('input[name="dispatch-vtr-check"]:checked')).map(el => el.value);
-            if (!occ || checkedIds.length === 0) return showToast('Selecione Viatura', 'Marque ao menos uma viatura.', 'red');
+            if (!occ || checkedIds.length === 0) return showToast('Selecione Viatura', 'Marque ao menos uma viatura disponível.', 'red');
             const merged = Array.from(new Set([...(occ.viaturaIds || []), ...checkedIds]));
             const actor = `${currentOperator.name} (${currentOperator.registro})`;
             occ.dispatchHistory = occ.dispatchHistory || [];
@@ -719,6 +744,26 @@
             saveAllState(); closeDispatchModal(); renderAll();
             await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: occ });
             for (const vid of checkedIds) { const veh = fleet.find(v => v.id === vid); if (veh) await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh }); }
+        }
+        async function changeVehicleManualStatus(vehicleId, newStatus) {
+            if (!currentOperator || !FLEET_MANUAL_STATUSES.includes(newStatus)) return;
+            const veh = fleet.find(v => v.id === vehicleId); if (!veh) return;
+            if (veh.currentOccId && veh.status !== 'Disponível na Base') {
+                showToast('Viatura em Missão', 'Encerre, redirecione ou cancele o acionamento antes de alterar o status manual.', 'red');
+                renderRadioAndFleet();
+                return;
+            }
+            veh.status = newStatus;
+            veh.currentOccId = null;
+            saveAllState();
+            renderAll();
+            const actor = `${currentOperator.name} (${currentOperator.registro})`;
+            showToast('Status Atualizado', `${veh.name} → ${newStatus}.`, newStatus === 'Disponível na Base' ? 'green' : 'orange');
+            await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
+        }
+        function setFleetStatusFilter(status) {
+            fleetStatusFilter = status;
+            renderRadioAndFleet();
         }
         function openCancelVehicleModal(occId, vehicleId) {
             const occ = occurrences.find(o => o.id === occId), veh = fleet.find(v => v.id === vehicleId); if (!occ || !veh) return;
@@ -729,7 +774,7 @@
         }
         function closeCancelVehicleModal() { cancelVehicleContext = null; const m = document.getElementById('cancel-vehicle-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function recalculateOccurrenceStage(occ) {
-            const remaining = fleet.filter(v => v.active && v.currentOccId === occ.id && v.status !== 'Disponível na Base').map(v => v.id);
+            const remaining = fleet.filter(v => v.active && v.currentOccId === occ.id && v.status !== 'Disponível na Base' && !FLEET_MANUAL_STATUSES.includes(v.status)).map(v => v.id);
             occ.viaturaIds = Array.from(new Set(remaining)); occ.viaturaId = occ.viaturaIds[0] || null;
             if (occ.stage !== 'ENCERRADA') occ.stage = occ.viaturaIds.length > 0 ? 'EM_MISSAO' : 'AGUARDANDO_DESPACHO';
         }
@@ -780,7 +825,7 @@
                 const flow = ['Disponível na Base', 'Despachada (QTI)', 'No Local (QTH)', 'Em Transporte para Destino', 'Retornando (QTA)'];
                 const idx = flow.indexOf(veh.status); if (idx <= 0) return;
                 if (idx < flow.length - 1) { veh.status = flow[idx + 1]; if (veh.status === 'No Local (QTH)' && occ && !occ.responseSeconds) occ.responseSeconds = Math.max(120, Math.floor((Date.now() - Number(occ.createdAt)) / 1000)); }
-                else { veh.status = 'Disponível na Base'; veh.currentOccId = null; if (occ && !fleet.some(o => o.id !== veh.id && o.currentOccId === occ.id && o.status !== 'Disponível na Base')) { occ.stage = 'ENCERRADA'; occ.closedAt = Date.now(); } }
+                else { veh.status = 'Disponível na Base'; veh.currentOccId = null; if (occ && !fleet.some(o => o.id !== veh.id && o.currentOccId === occ.id && o.status !== 'Disponível na Base' && !FLEET_MANUAL_STATUSES.includes(o.status))) { occ.stage = 'ENCERRADA'; occ.closedAt = Date.now(); } }
                 if (occ) occ.updatedAt = Date.now();
                 saveAllState(); renderAll();
                 const actor = `${currentOperator.name} (${currentOperator.registro})`;
@@ -825,153 +870,105 @@
                     </div>
                 </div>`;
             }).join('');
-            document.getElementById('fleet-grid').innerHTML = fleet.filter(v => v.active).map(v => {
-                const isBusy = busyVehicles.has(v.id);
-                const btnMap = { 'Despachada (QTI)': 'Chegou no Local (QTH)', 'No Local (QTH)': 'Iniciar Transporte', 'Em Transporte para Destino': 'Entregue • Retornar (QTA)', 'Retornando (QTA)': 'Chegada na Base (Liberar)' };
-                const inMission = v.currentOccId && v.status !== 'Disponível na Base';
-                return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between"><div><div class="flex justify-between text-[10px] mb-2"><span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold">${escapeHtml(v.type)}</span><span class="font-mono text-slate-500">CNES ${escapeHtml(v.cnes)}</span></div><h4 class="text-sm font-bold">${escapeHtml(v.name)}</h4><p class="text-[11px] text-samu-orange">${escapeHtml(v.base)}</p></div><div class="mt-4 pt-3 border-t border-slate-800 space-y-2"><div class="text-xs font-semibold">${isBusy ? 'Atualizando...' : escapeHtml(v.status)}${v.currentOccId ? ` <span class="font-mono text-[10px] text-sky-400">(${escapeHtml(v.currentOccId)})</span>` : ''}</div>${btnMap[v.status] ? `<button type="button" ${isBusy ? 'disabled' : ''} onclick="advanceVehicleMission('${escapeHtml(v.id)}')" class="w-full py-2 rounded-lg bg-slate-800 text-xs font-bold">${btnMap[v.status]}</button>` : '<div class="text-[11px] text-slate-400 text-center">Pronta</div>'}${inMission ? `<div class="grid grid-cols-2 gap-1.5"><button type="button" onclick="openRedirectModal('${escapeHtml(v.currentOccId)}','${escapeHtml(v.id)}')" class="py-1.5 rounded-lg bg-sky-600 text-white text-[11px] font-bold">Redirecionar</button><button type="button" onclick="openCancelVehicleModal('${escapeHtml(v.currentOccId)}','${escapeHtml(v.id)}')" class="py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold">Cancelar</button></div>` : ''}</div></div>`;
-            }).join('');
+
+            const activeFleet = fleet.filter(v => v.active);
+            const summaryEl = document.getElementById('fleet-status-summary');
+            const filterEl = document.getElementById('fleet-status-filters');
+            const gridEl = document.getElementById('fleet-grid');
+
+            const counts = {};
+            FLEET_ALL_STATUSES.forEach(st => { counts[st] = activeFleet.filter(v => v.status === st).length; });
+
+            if (summaryEl) {
+                summaryEl.innerHTML = ['Disponível na Base', 'Indisponível', 'Baixada', 'Manutenção'].map(st => {
+                    const th = getFleetStatusTheme(st);
+                    return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border ${th.badge}"><span class="w-2 h-2 rounded-full ${th.dot}"></span>${escapeHtml(th.short)}: <strong>${counts[st]}</strong></span>`;
+                }).join('');
+            }
+
+            if (filterEl) {
+                const filterOptions = ['TODOS', ...FLEET_ALL_STATUSES];
+                filterEl.innerHTML = filterOptions.map(st => {
+                    const isActive = fleetStatusFilter === st;
+                    const label = st === 'TODOS' ? `Todos (${activeFleet.length})` : `${getFleetStatusTheme(st).short} (${counts[st] || 0})`;
+                    const cls = isActive
+                        ? 'bg-samu-orange text-white border-samu-orange shadow'
+                        : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-600';
+                    return `<button type="button" onclick="setFleetStatusFilter('${escapeHtml(st)}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition ${cls}">${escapeHtml(label)}</button>`;
+                }).join('');
+            }
+
+            const filteredFleet = fleetStatusFilter === 'TODOS' ? activeFleet : activeFleet.filter(v => v.status === fleetStatusFilter);
+
+            gridEl.innerHTML = filteredFleet.length === 0
+                ? '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nenhuma viatura encontrada para o status selecionado.</div>'
+                : filteredFleet.map(v => {
+                    const isBusy = busyVehicles.has(v.id);
+                    const th = getFleetStatusTheme(v.status);
+                    const btnMap = { 'Despachada (QTI)': 'Chegou no Local (QTH)', 'No Local (QTH)': 'Iniciar Transporte', 'Em Transporte para Destino': 'Entregue • Retornar (QTA)', 'Retornando (QTA)': 'Chegada na Base (Liberar)' };
+                    const inMission = v.currentOccId && !FLEET_MANUAL_STATUSES.includes(v.status);
+                    const selectOptions = FLEET_MANUAL_STATUSES.map(st => `<option value="${escapeHtml(st)}" ${v.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('');
+                    return `<div class="${th.card} border-2 rounded-xl overflow-hidden flex flex-col justify-between shadow-lg transition">
+                        <div>
+                            <div class="h-1.5 w-full ${th.bar}"></div>
+                            <div class="p-4 pb-2">
+                                <div class="flex items-center justify-between gap-2 text-[10px] mb-2">
+                                    <span class="px-2 py-0.5 rounded bg-amber-600 text-white font-bold">${escapeHtml(v.type)}</span>
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border font-bold ${th.badge}"><span class="w-1.5 h-1.5 rounded-full ${th.dot}"></span>${escapeHtml(isBusy ? 'Atualizando...' : v.status)}</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-white">${escapeHtml(v.name)}</h4>
+                                <p class="text-[11px] text-samu-orange font-medium">${escapeHtml(v.base)}</p>
+                                <p class="text-[10px] font-mono text-slate-400 mt-0.5">CNES ${escapeHtml(v.cnes)} • ${escapeHtml(v.municipio)}</p>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-3 border-t border-slate-800/80 space-y-2">
+                            ${inMission
+                                ? `<div class="text-xs font-semibold text-white">${escapeHtml(v.status)} <span class="font-mono text-[10px] text-sky-400">(${escapeHtml(v.currentOccId)})</span></div>
+                                   ${btnMap[v.status] ? `<button type="button" ${isBusy ? 'disabled' : ''} onclick="advanceVehicleMission('${escapeHtml(v.id)}')" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">${btnMap[v.status]}</button>` : ''}
+                                   <div class="grid grid-cols-2 gap-1.5">
+                                       <button type="button" onclick="openRedirectModal('${escapeHtml(v.currentOccId)}','${escapeHtml(v.id)}')" class="py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold">Redirecionar</button>
+                                       <button type="button" onclick="openCancelVehicleModal('${escapeHtml(v.currentOccId)}','${escapeHtml(v.id)}')" class="py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold">Cancelar</button>
+                                   </div>`
+                                : `<div>
+                                       <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1">Status Operacional</label>
+                                       <select onchange="changeVehicleManualStatus('${escapeHtml(v.id)}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white outline-none focus:border-samu-orange">
+                                           ${selectOptions}
+                                       </select>
+                                   </div>`
+                            }
+                        </div>
+                    </div>`;
+                }).join('');
         }
 
         // ADM SUBTABS & RESET HELPERS
         function switchAdmSubtab(sub) { ['staff', 'bases', 'municipalities', 'cids', 'destinations'].forEach(p => { document.getElementById(`adm-${p}-panel`).classList.toggle('hidden', p !== sub); document.getElementById(`subtab-${p}-btn`).className = p === sub ? 'px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold' : 'px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold'; }); }
         function generateUniqueCnes() { const used = new Set(fleet.map(b => String(b.cnes))); let c = ''; do { c = String(Math.floor(1000000 + Math.random() * 8999999)); } while (used.has(c)); return c; }
 
-        function resetStaffForm() {
-            document.getElementById('form-staff').reset();
-            document.getElementById('staff-edit-id').value = '';
-            document.getElementById('staff-turno').value = 'Plantão 12h';
-            document.getElementById('staff-active').value = 'true';
-            document.getElementById('btn-save-staff').textContent = 'Salvar Profissional';
-        }
-        function resetBaseForm() {
-            document.getElementById('form-base').reset();
-            document.getElementById('base-edit-id').value = '';
-            document.getElementById('base-cnes').value = generateUniqueCnes();
-            document.getElementById('base-ativa').value = 'true';
-            document.getElementById('btn-save-base').textContent = 'Salvar Base';
-        }
-        function resetMunicipalityForm() {
-            document.getElementById('form-municipality').reset();
-            document.getElementById('mun-edit-id').value = '';
-            document.getElementById('btn-save-mun').textContent = 'Adicionar';
-        }
-        function resetCidForm() {
-            document.getElementById('form-cid').reset();
-            document.getElementById('cid-edit-id').value = '';
-            document.getElementById('btn-save-cid').textContent = 'Salvar';
-        }
-        function resetDestinationForm() {
-            document.getElementById('form-destination').reset();
-            document.getElementById('dest-edit-id').value = '';
-            document.getElementById('dest-type').value = 'Hospital / Unidade PB';
-            document.getElementById('btn-save-dest').textContent = 'Salvar';
-        }
+        function resetStaffForm() { document.getElementById('form-staff').reset(); document.getElementById('staff-edit-id').value = ''; document.getElementById('staff-turno').value = 'Plantão 12h'; document.getElementById('staff-active').value = 'true'; document.getElementById('btn-save-staff').textContent = 'Salvar Profissional'; }
+        function resetBaseForm() { document.getElementById('form-base').reset(); document.getElementById('base-edit-id').value = ''; document.getElementById('base-cnes').value = generateUniqueCnes(); document.getElementById('base-ativa').value = 'true'; document.getElementById('btn-save-base').textContent = 'Salvar Base'; }
+        function resetMunicipalityForm() { document.getElementById('form-municipality').reset(); document.getElementById('mun-edit-id').value = ''; document.getElementById('btn-save-mun').textContent = 'Adicionar'; }
+        function resetCidForm() { document.getElementById('form-cid').reset(); document.getElementById('cid-edit-id').value = ''; document.getElementById('btn-save-cid').textContent = 'Salvar'; }
+        function resetDestinationForm() { document.getElementById('form-destination').reset(); document.getElementById('dest-edit-id').value = ''; document.getElementById('dest-type').value = 'Hospital / Unidade PB'; document.getElementById('btn-save-dest').textContent = 'Salvar'; }
 
         // ADM SAVE & EDIT HANDLERS
-        async function handleSaveStaff(e) {
-            e.preventDefault();
-            const editId = document.getElementById('staff-edit-id').value;
-            const item = { id: editId || `usr-${Date.now()}`, name: document.getElementById('staff-name').value.trim(), role: document.getElementById('staff-role').value, registro: document.getElementById('staff-reg').value.trim() || 'SEM-REG', username: document.getElementById('staff-username').value.trim().toLowerCase(), password: document.getElementById('staff-password').value, turno: document.getElementById('staff-turno').value.trim(), active: document.getElementById('staff-active').value === 'true' };
-            users = editId ? users.map(u => u.id === editId ? item : u) : [...users, item];
-            saveAllState(); resetStaffForm(); renderStaffTable();
-            showToast('Profissional Salvo', editId ? 'Cadastro atualizado.' : 'Profissional cadastrado.', 'green');
-            await postToServer({ action: 'SAVE_STAFF_ITEM', actor: 'ADM', staffItem: item });
-        }
-        function editStaff(id) {
-            const u = users.find(i => i.id === id); if (!u) return;
-            document.getElementById('staff-edit-id').value = u.id;
-            document.getElementById('staff-name').value = u.name;
-            document.getElementById('staff-role').value = u.role;
-            document.getElementById('staff-reg').value = u.registro;
-            document.getElementById('staff-username').value = u.username;
-            document.getElementById('staff-password').value = u.password;
-            document.getElementById('staff-turno').value = u.turno;
-            document.getElementById('staff-active').value = String(u.active);
-            document.getElementById('btn-save-staff').textContent = 'Atualizar Profissional';
-            switchAdmSubtab('staff');
-        }
+        async function handleSaveStaff(e) { e.preventDefault(); const editId = document.getElementById('staff-edit-id').value; const item = { id: editId || `usr-${Date.now()}`, name: document.getElementById('staff-name').value.trim(), role: document.getElementById('staff-role').value, registro: document.getElementById('staff-reg').value.trim() || 'SEM-REG', username: document.getElementById('staff-username').value.trim().toLowerCase(), password: document.getElementById('staff-password').value, turno: document.getElementById('staff-turno').value.trim(), active: document.getElementById('staff-active').value === 'true' }; users = editId ? users.map(u => u.id === editId ? item : u) : [...users, item]; saveAllState(); resetStaffForm(); renderStaffTable(); showToast('Profissional Salvo', editId ? 'Cadastro atualizado.' : 'Profissional cadastrado.', 'green'); await postToServer({ action: 'SAVE_STAFF_ITEM', actor: 'ADM', staffItem: item }); }
+        function editStaff(id) { const u = users.find(i => i.id === id); if (!u) return; document.getElementById('staff-edit-id').value = u.id; document.getElementById('staff-name').value = u.name; document.getElementById('staff-role').value = u.role; document.getElementById('staff-reg').value = u.registro; document.getElementById('staff-username').value = u.username; document.getElementById('staff-password').value = u.password; document.getElementById('staff-turno').value = u.turno; document.getElementById('staff-active').value = String(u.active); document.getElementById('btn-save-staff').textContent = 'Atualizar Profissional'; switchAdmSubtab('staff'); }
 
-        async function handleSaveBase(e) {
-            e.preventDefault();
-            const editId = document.getElementById('base-edit-id').value;
-            const item = { id: editId || `BASE-${String(Date.now()).slice(-5)}`, base: document.getElementById('base-nome').value.trim(), municipio: document.getElementById('base-municipio').value.trim(), cnes: document.getElementById('base-cnes').value.trim(), type: document.getElementById('base-tipo').value, name: document.getElementById('base-viatura').value.trim(), active: document.getElementById('base-ativa').value === 'true', status: 'Disponível na Base', currentOccId: null };
-            fleet = editId ? fleet.map(b => b.id === editId ? Object.assign(b, item, { status: b.status, currentOccId: b.currentOccId }) : b) : [...fleet, item];
-            saveAllState(); resetBaseForm(); renderAll();
-            showToast('Base Salva', editId ? 'Base atualizada.' : 'Base cadastrada.', 'green');
-            await postToServer({ action: 'SAVE_FLEET_ITEM', actor: 'ADM', fleetItem: item });
-        }
-        function editBase(id) {
-            const b = fleet.find(i => i.id === id); if (!b) return;
-            document.getElementById('base-edit-id').value = b.id;
-            document.getElementById('base-nome').value = b.base;
-            document.getElementById('base-municipio').value = b.municipio;
-            document.getElementById('base-cnes').value = b.cnes;
-            document.getElementById('base-tipo').value = b.type;
-            document.getElementById('base-viatura').value = b.name;
-            document.getElementById('base-ativa').value = String(b.active);
-            document.getElementById('btn-save-base').textContent = 'Atualizar Base';
-            switchAdmSubtab('bases');
-        }
+        async function handleSaveBase(e) { e.preventDefault(); const editId = document.getElementById('base-edit-id').value; const item = { id: editId || `BASE-${String(Date.now()).slice(-5)}`, base: document.getElementById('base-nome').value.trim(), municipio: document.getElementById('base-municipio').value.trim(), cnes: document.getElementById('base-cnes').value.trim(), type: document.getElementById('base-tipo').value, name: document.getElementById('base-viatura').value.trim(), active: document.getElementById('base-ativa').value === 'true', status: 'Disponível na Base', currentOccId: null }; fleet = editId ? fleet.map(b => b.id === editId ? Object.assign(b, item, { status: b.status, currentOccId: b.currentOccId }) : b) : [...fleet, item]; saveAllState(); resetBaseForm(); renderAll(); showToast('Base Salva', editId ? 'Base atualizada.' : 'Base cadastrada.', 'green'); await postToServer({ action: 'SAVE_FLEET_ITEM', actor: 'ADM', fleetItem: item }); }
+        function editBase(id) { const b = fleet.find(i => i.id === id); if (!b) return; document.getElementById('base-edit-id').value = b.id; document.getElementById('base-nome').value = b.base; document.getElementById('base-municipio').value = b.municipio; document.getElementById('base-cnes').value = b.cnes; document.getElementById('base-tipo').value = b.type; document.getElementById('base-viatura').value = b.name; document.getElementById('base-ativa').value = String(b.active); document.getElementById('btn-save-base').textContent = 'Atualizar Base'; switchAdmSubtab('bases'); }
         async function toggleBaseActive(id) { const b = fleet.find(i => i.id === id); if (!b || b.currentOccId) return; b.active = !b.active; saveAllState(); renderAll(); await postToServer({ action: 'SAVE_FLEET_ITEM', actor: 'ADM', fleetItem: b }); }
 
-        async function handleSaveMunicipality(e) {
-            e.preventDefault();
-            const editId = document.getElementById('mun-edit-id').value;
-            const existing = editId ? municipalities.find(m => m.id === editId) : null;
-            const item = { id: editId || `mun-${Date.now()}`, name: document.getElementById('mun-name').value.trim(), code: document.getElementById('mun-code').value.trim(), active: existing ? (existing.active !== false) : true };
-            municipalities = editId ? municipalities.map(m => m.id === editId ? item : m) : [...municipalities, item];
-            saveAllState(); resetMunicipalityForm(); renderAll();
-            showToast('Município Salvo', editId ? 'Município atualizado.' : 'Município adicionado.', 'green');
-            await postToServer({ action: 'SAVE_MUNICIPALITY', actor: 'ADM', municipalityItem: item });
-        }
-        function editMunicipality(id) {
-            const m = municipalities.find(i => i.id === id); if (!m) return;
-            document.getElementById('mun-edit-id').value = m.id;
-            document.getElementById('mun-name').value = m.name || '';
-            document.getElementById('mun-code').value = m.code || '';
-            document.getElementById('btn-save-mun').textContent = 'Atualizar Município';
-            switchAdmSubtab('municipalities');
-        }
+        async function handleSaveMunicipality(e) { e.preventDefault(); const editId = document.getElementById('mun-edit-id').value; const existing = editId ? municipalities.find(m => m.id === editId) : null; const item = { id: editId || `mun-${Date.now()}`, name: document.getElementById('mun-name').value.trim(), code: document.getElementById('mun-code').value.trim(), active: existing ? (existing.active !== false) : true }; municipalities = editId ? municipalities.map(m => m.id === editId ? item : m) : [...municipalities, item]; saveAllState(); resetMunicipalityForm(); renderAll(); showToast('Município Salvo', editId ? 'Município atualizado.' : 'Município adicionado.', 'green'); await postToServer({ action: 'SAVE_MUNICIPALITY', actor: 'ADM', municipalityItem: item }); }
+        function editMunicipality(id) { const m = municipalities.find(i => i.id === id); if (!m) return; document.getElementById('mun-edit-id').value = m.id; document.getElementById('mun-name').value = m.name || ''; document.getElementById('mun-code').value = m.code || ''; document.getElementById('btn-save-mun').textContent = 'Atualizar Município'; switchAdmSubtab('municipalities'); }
         async function handleBulkMunicipalities() { const added = (document.getElementById('bulk-municipalities-text').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const [name, code = ''] = l.split(/[;|]/).map(s => s.trim()); return { id: `mun-${Date.now()}-${i}`, name, code, active: true }; }).filter(x => x.name); municipalities.push(...added); document.getElementById('bulk-municipalities-text').value = ''; saveAllState(); renderAll(); if (added.length) await postToServer({ action: 'BULK_MUNICIPALITIES', actor: 'ADM', items: added }); }
 
-        async function handleSaveCid(e) {
-            e.preventDefault();
-            const editId = document.getElementById('cid-edit-id').value;
-            const item = { id: editId || `cid-${Date.now()}`, code: document.getElementById('cid-code').value.trim().toUpperCase(), description: document.getElementById('cid-desc').value.trim(), active: true };
-            cids = editId ? cids.map(c => c.id === editId ? item : c) : [...cids, item];
-            saveAllState(); resetCidForm(); renderAll();
-            showToast('CID-10 Salvo', editId ? 'CID-10 atualizado.' : 'CID-10 cadastrado.', 'green');
-            await postToServer({ action: 'SAVE_CID', actor: 'ADM', cidItem: item });
-        }
-        function editCid(id) {
-            const c = cids.find(i => i.id === id); if (!c) return;
-            document.getElementById('cid-edit-id').value = c.id;
-            document.getElementById('cid-code').value = c.code || '';
-            document.getElementById('cid-desc').value = c.description || '';
-            document.getElementById('btn-save-cid').textContent = 'Atualizar CID-10';
-            switchAdmSubtab('cids');
-        }
+        async function handleSaveCid(e) { e.preventDefault(); const editId = document.getElementById('cid-edit-id').value; const item = { id: editId || `cid-${Date.now()}`, code: document.getElementById('cid-code').value.trim().toUpperCase(), description: document.getElementById('cid-desc').value.trim(), active: true }; cids = editId ? cids.map(c => c.id === editId ? item : c) : [...cids, item]; saveAllState(); resetCidForm(); renderAll(); showToast('CID-10 Salvo', editId ? 'CID-10 atualizado.' : 'CID-10 cadastrado.', 'green'); await postToServer({ action: 'SAVE_CID', actor: 'ADM', cidItem: item }); }
+        function editCid(id) { const c = cids.find(i => i.id === id); if (!c) return; document.getElementById('cid-edit-id').value = c.id; document.getElementById('cid-code').value = c.code || ''; document.getElementById('cid-desc').value = c.description || ''; document.getElementById('btn-save-cid').textContent = 'Atualizar CID-10'; switchAdmSubtab('cids'); }
         async function handleBulkCids() { const added = (document.getElementById('bulk-cid-text').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const [code = '', ...rest] = l.split(/[;|]/).map(s => s.trim()); return { id: `cid-${Date.now()}-${i}`, code: code.toUpperCase(), description: rest.join(' - ') || l, active: true }; }); cids.push(...added); document.getElementById('bulk-cid-text').value = ''; saveAllState(); renderAll(); if (added.length) await postToServer({ action: 'BULK_CID', actor: 'ADM', items: added }); }
 
-        async function handleSaveDestination(e) {
-            e.preventDefault();
-            const editId = document.getElementById('dest-edit-id').value;
-            const item = { id: editId || `dest-${Date.now()}`, name: document.getElementById('dest-name').value.trim(), municipality: document.getElementById('dest-muni').value.trim(), type: document.getElementById('dest-type').value.trim(), active: true };
-            destinations = editId ? destinations.map(d => d.id === editId ? item : d) : [...destinations, item];
-            saveAllState(); resetDestinationForm(); renderAll();
-            showToast('Unidade Salva', editId ? 'Unidade atualizada.' : 'Unidade cadastrada.', 'green');
-            await postToServer({ action: 'SAVE_DESTINATION', actor: 'ADM', destinationItem: item });
-        }
-        function editDestination(id) {
-            const d = destinations.find(i => i.id === id); if (!d) return;
-            document.getElementById('dest-edit-id').value = d.id;
-            document.getElementById('dest-name').value = d.name || '';
-            document.getElementById('dest-muni').value = d.municipality || '';
-            document.getElementById('dest-type').value = d.type || 'Hospital / Unidade PB';
-            document.getElementById('btn-save-dest').textContent = 'Atualizar Unidade';
-            switchAdmSubtab('destinations');
-        }
+        async function handleSaveDestination(e) { e.preventDefault(); const editId = document.getElementById('dest-edit-id').value; const item = { id: editId || `dest-${Date.now()}`, name: document.getElementById('dest-name').value.trim(), municipality: document.getElementById('dest-muni').value.trim(), type: document.getElementById('dest-type').value.trim(), active: true }; destinations = editId ? destinations.map(d => d.id === editId ? item : d) : [...destinations, item]; saveAllState(); resetDestinationForm(); renderAll(); showToast('Unidade Salva', editId ? 'Unidade atualizada.' : 'Unidade cadastrada.', 'green'); await postToServer({ action: 'SAVE_DESTINATION', actor: 'ADM', destinationItem: item }); }
+        function editDestination(id) { const d = destinations.find(i => i.id === id); if (!d) return; document.getElementById('dest-edit-id').value = d.id; document.getElementById('dest-name').value = d.name || ''; document.getElementById('dest-muni').value = d.municipality || ''; document.getElementById('dest-type').value = d.type || 'Hospital / Unidade PB'; document.getElementById('btn-save-dest').textContent = 'Atualizar Unidade'; switchAdmSubtab('destinations'); }
         async function handleBulkDestinations() { const added = (document.getElementById('bulk-dest-text').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const [name, municipality = '', type = 'Hospital / Unidade PB'] = l.split(/[;|]/).map(s => s.trim()); return { id: `dest-${Date.now()}-${i}`, name, municipality, type, active: true }; }).filter(x => x.name); destinations.push(...added); document.getElementById('bulk-dest-text').value = ''; saveAllState(); renderAll(); if (added.length) await postToServer({ action: 'BULK_DESTINATIONS', actor: 'ADM', items: added }); }
 
         function openConfirmClearModal() { openConfirmModal('Limpar Ocorrências', 'Remover todas as ocorrências e liberar a frota?', async () => { occurrences = []; fleet = fleet.map(b => ({ ...b, status: 'Disponível na Base', currentOccId: null })); saveAllState(); renderAll(); await postToServer({ action: 'CLEAR_OCCURRENCES', actor: 'ADM', fleet }); }, 'Limpar Tudo'); }
@@ -985,18 +982,9 @@
         function renderMedicoQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); document.getElementById('medico-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Fila zerada.</div>' : waiting.map(occ => `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3.5 rounded-xl border ${occ.id === selectedMedicoOccId ? 'bg-samu-orange/15 border-samu-orange' : 'bg-slate-950 border-slate-800'}"><div class="flex justify-between text-xs font-bold mb-1"><span>${escapeHtml(occ.id)}</span><span>${escapeHtml(occ.municipio)}</span></div><p class="text-xs font-bold truncate">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(formatFullAddress(occ))}</p></button>`).join(''); }
         function renderStaffTable() { document.getElementById('staff-count-badge').textContent = `${users.length}`; document.getElementById('staff-table-body').innerHTML = users.map(u => `<tr><td class="py-2 px-3 font-bold">${escapeHtml(u.name)}</td><td class="py-2 px-3">${escapeHtml(getRoleLabel(u.role))}</td><td class="py-2 px-3 font-mono">${escapeHtml(u.username)}</td><td class="py-2 px-3">${escapeHtml(u.turno)}</td><td class="py-2 px-3">${u.active ? 'Ativo' : 'Inativo'}</td><td class="py-2 px-3"><button type="button" onclick="editStaff('${escapeHtml(u.id)}')" class="px-2 py-1 rounded bg-blue-600 text-white font-bold">Editar</button></td></tr>`).join(''); }
         function renderBasesManagement() { document.getElementById('bases-total-badge').textContent = `${fleet.length}`; document.getElementById('bases-management-list').innerHTML = fleet.map(b => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-bold">${escapeHtml(b.base)} • ${escapeHtml(b.name)}</div><div class="text-xs font-mono text-slate-400">CNES ${escapeHtml(b.cnes)} • ${escapeHtml(b.municipio)} • ${escapeHtml(b.status)}</div></div><div class="flex gap-2"><button type="button" onclick="editBase('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-blue-600 text-white text-xs font-bold">Editar</button><button type="button" onclick="toggleBaseActive('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-slate-700 text-white text-xs font-bold">${b.active ? 'Desativar' : 'Ativar'}</button></div></div>`).join(''); }
-        function renderMunicipalitiesManagement() {
-            document.getElementById('municipalities-count-badge').textContent = `${municipalities.length}`;
-            document.getElementById('municipalities-list').innerHTML = municipalities.map(m => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div><div class="text-[10px] font-mono text-slate-400">IBGE: ${escapeHtml(m.code || '---')}</div></div><button type="button" onclick="editMunicipality('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join('');
-        }
-        function renderCidsManagement() {
-            document.getElementById('cids-count-badge').textContent = `${cids.length}`;
-            document.getElementById('cids-list').innerHTML = cids.map(c => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><span class="font-mono font-bold text-samu-orange mr-2">${escapeHtml(c.code)}</span><span>${escapeHtml(c.description)}</span></div><button type="button" onclick="editCid('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join('');
-        }
-        function renderDestinationsManagement() {
-            document.getElementById('destinations-count-badge').textContent = `${destinations.length}`;
-            document.getElementById('destinations-list').innerHTML = destinations.map(d => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold truncate">${escapeHtml(d.name)}</div><div class="text-[11px] text-slate-400">${escapeHtml(d.municipality || 'PB')}</div></div><button type="button" onclick="editDestination('${escapeHtml(d.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join('');
-        }
+        function renderMunicipalitiesManagement() { document.getElementById('municipalities-count-badge').textContent = `${municipalities.length}`; document.getElementById('municipalities-list').innerHTML = municipalities.map(m => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div><div class="text-[10px] font-mono text-slate-400">IBGE: ${escapeHtml(m.code || '---')}</div></div><button type="button" onclick="editMunicipality('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join(''); }
+        function renderCidsManagement() { document.getElementById('cids-count-badge').textContent = `${cids.length}`; document.getElementById('cids-list').innerHTML = cids.map(c => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><span class="font-mono font-bold text-samu-orange mr-2">${escapeHtml(c.code)}</span><span>${escapeHtml(c.description)}</span></div><button type="button" onclick="editCid('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join(''); }
+        function renderDestinationsManagement() { document.getElementById('destinations-count-badge').textContent = `${destinations.length}`; document.getElementById('destinations-list').innerHTML = destinations.map(d => `<div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold truncate">${escapeHtml(d.name)}</div><div class="text-[11px] text-slate-400">${escapeHtml(d.municipality || 'PB')}</div></div><button type="button" onclick="editDestination('${escapeHtml(d.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join(''); }
         function renderIndicators() {
             const total = occurrences.length; document.getElementById('kpi-total').textContent = total; document.getElementById('kpi-viaturas').textContent = occurrences.filter(o => o.decisao && o.decisao.includes('Envio')).length;
             const reg = occurrences.filter(o => o.decisao).length, ori = occurrences.filter(o => o.decisao && o.decisao.includes('Orientação')).length;
