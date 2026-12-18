@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cru-samu-sousa-pwa-v3';
+const CACHE_NAME = 'cru-samu-sousa-pwa-v4';
 const BASE_PATH = '/CRU_SAMU_SOUSA/';
 const STATIC_ASSETS = [
   BASE_PATH,
