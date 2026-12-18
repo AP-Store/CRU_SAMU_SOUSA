@@ -284,11 +284,12 @@
                     <button type="button" onclick="exportData('json')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Exportar Lote e-SUS (JSON)</button>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Total</span><div id="kpi-total" class="text-3xl font-extrabold font-mono mt-2">0</div></div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">TMR</span><div id="kpi-tmr" class="text-3xl font-extrabold text-amber-400 font-mono mt-2">00m 00s</div></div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Viaturas</span><div id="kpi-viaturas" class="text-3xl font-extrabold font-mono mt-2">0</div></div>
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Telemedicina</span><div id="kpi-orientacao" class="text-3xl font-extrabold text-emerald-400 font-mono mt-2">0%</div></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Trote / Improcedente</span><div id="kpi-trote" class="text-3xl font-extrabold text-red-400 font-mono mt-2">0</div></div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="text-sm font-bold uppercase mb-4">Risco</h3><div id="chart-risk" class="space-y-4"></div></div>
@@ -1043,7 +1044,27 @@
         function editDestination(id) { const d = destinations.find(i => i.id === id); if (!d) return; document.getElementById('dest-edit-id').value = d.id; document.getElementById('dest-name').value = d.name || ''; document.getElementById('dest-muni').value = d.municipality || ''; document.getElementById('dest-type').value = d.type || 'Hospital / Unidade PB'; document.getElementById('btn-save-dest').textContent = 'Atualizar Unidade'; switchAdmSubtab('destinations'); }
         async function handleBulkDestinations() { const added = (document.getElementById('bulk-dest-text').value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => { const [name, municipality = '', type = 'Hospital / Unidade PB'] = l.split(/[;|]/).map(s => s.trim()); return { id: `dest-${Date.now()}-${i}`, name, municipality, type, active: true }; }).filter(x => x.name); destinations.push(...added); document.getElementById('bulk-dest-text').value = ''; saveAllState(); renderAll(); if (added.length) await postToServer({ action: 'BULK_DESTINATIONS', actor: 'ADM', items: added }); }
 
-        function openConfirmClearModal() { openConfirmModal('Limpar Ocorrências', 'Remover todas as ocorrências e liberar a frota?', async () => { occurrences = []; fleet = fleet.map(b => ({ ...b, status: 'Disponível na Base', currentOccId: null, statusReason: '' })); saveAllState(); renderAll(); await postToServer({ action: 'CLEAR_OCCURRENCES', actor: 'ADM', fleet }); }, 'Limpar Tudo'); }
+        function openConfirmClearModal() {
+            openConfirmModal(
+                'Limpar Ocorrências',
+                'Remover todas as ocorrências, motivos de status e liberar a frota para o teste oficial?',
+                async () => {
+                    occurrences = [];
+                    fleet = fleet.map(b => ({
+                        ...b,
+                        status: 'Disponível na Base',
+                        currentOccId: null,
+                        statusReason: '',
+                        statusChangedAt: null,
+                        statusChangedBy: ''
+                    }));
+                    saveAllState();
+                    renderAll();
+                    await postToServer({ action: 'CLEAR_OCCURRENCES', actor: currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM', fleet });
+                },
+                'Limpar Tudo'
+            );
+        }
 
         function getAllMunicipalities() { const s = new Set(municipalities.filter(m => m.active !== false).map(m => m.name)); fleet.forEach(b => { if (b.municipio) s.add(b.municipio); }); return Array.from(s); }
         function renderMunicipalitySelect() { const el = document.getElementById('tarm-municipio'); if (!el) return; const prev = el.value, muns = getAllMunicipalities(); el.innerHTML = muns.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join(''); if (prev && muns.includes(prev)) el.value = prev; }
@@ -1061,6 +1082,8 @@
             const total = occurrences.length; document.getElementById('kpi-total').textContent = total; document.getElementById('kpi-viaturas').textContent = occurrences.filter(o => o.decisao && o.decisao.includes('Envio')).length;
             const reg = occurrences.filter(o => o.decisao).length, ori = occurrences.filter(o => o.decisao && o.decisao.includes('Orientação')).length;
             document.getElementById('kpi-orientacao').textContent = reg ? `${Math.round((ori / reg) * 100)}%` : '0%';
+            const trotes = occurrences.filter(o => o.decisao && (o.decisao.includes('Trote') || o.decisao.includes('Improcedente'))).length;
+            document.getElementById('kpi-trote').textContent = reg ? `${trotes} (${Math.round((trotes / reg) * 100)}%)` : '0';
             const withR = occurrences.filter(o => typeof o.responseSeconds === 'number'), avg = withR.length ? Math.round(withR.reduce((a, b) => a + b.responseSeconds, 0) / withR.length) : 0;
             document.getElementById('kpi-tmr').textContent = `${String(Math.floor(avg / 60)).padStart(2, '0')}m ${String(avg % 60).padStart(2, '0')}s`;
             document.getElementById('chart-risk').innerHTML = ['Vermelho', 'Amarelo', 'Verde', 'Azul'].map(r => { const c = occurrences.filter(o => o.risco === r).length, p = total ? Math.round((c / total) * 100) : 0; return `<div><div class="flex justify-between text-xs mb-1"><span>${r}</span><span class="font-mono">${c} (${p}%)</span></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="bg-samu-orange h-full" style="width:${p}%"></div></div></div>`; }).join('');
