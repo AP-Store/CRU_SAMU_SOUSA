@@ -596,7 +596,7 @@
                                 <option value="Envio de USA (Suporte Avançado - UTI)">Envio de USA (Suporte Avançado - UTI)</option>
                                 <option value="Envio Conjunto (USB + USA)">Apoio Conjunto (USB + USA)</option>
                                 <option value="Orientação Médica (Encerrar)">Orientação Médica / Telemedicina (Encerrar)</option>
-                                <option value="Chamado Improcedente / Trote">Chamado Improcedente / Trote (Encerrar)</option>
+                                <option value="Chamado Improcedente / Trote (Encerrar)">Chamado Improcedente / Trote (Encerrar)</option>
                             </select>
                         </div>
                         <div id="med-destino-wrapper">
@@ -748,7 +748,6 @@
                 </button>
             </div>
 
-            <!-- SUB-TABS (mantidas iguais ao anterior para brevidade, com funções completas no JS) -->
             <div id="adm-staff-panel" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit">
                     <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
@@ -923,6 +922,16 @@
             OPERATOR: 'samu_sousa_operator_v4',
             THEME: 'samu_sousa_theme_v4'
         };
+
+        const CLOSING_DECISIONS = new Set([
+            'Orientação Médica (Encerrar)',
+            'Chamado Improcedente / Trote (Encerrar)'
+        ]);
+
+        function isClosingDecision(decisao) {
+            const val = String(decisao || '').trim();
+            return CLOSING_DECISIONS.has(val) || val.includes('(Encerrar)');
+        }
 
         const DEFAULT_USERS = [
             { id: 'usr-admin-master', name: 'Coordenação Geral Sousa-PB', role: 'ADMIN', username: 'admin', password: '1234', registro: 'ADM-3783618', turno: 'Administrativo / 24h', active: true }
@@ -1120,7 +1129,6 @@
             } finally { pendingMutationCount = Math.max(0, pendingMutationCount - 1); }
         }
 
-        /* Zera o número sequencial diário às 00h (formato SAMU-AAAAMMDD-0001) */
         function getDateKey(dateObj = new Date()) {
             const y = dateObj.getFullYear();
             const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -1410,7 +1418,8 @@
         }
 
         function toggleDestinationField() {
-            const isClosing = document.getElementById('med-decisao').value.includes('Encerrar');
+            const decisao = document.getElementById('med-decisao').value;
+            const isClosing = isClosingDecision(decisao);
             document.getElementById('med-destino-wrapper').classList.toggle('opacity-40', isClosing);
             document.getElementById('med-destino-wrapper').classList.toggle('pointer-events-none', isClosing);
         }
@@ -1422,7 +1431,7 @@
             const riscoInput = document.querySelector('input[name="med-risco"]:checked');
             if (!occ || !riscoInput) return showToast('Classificação Obrigatória', 'Selecione uma cor de risco.', 'red');
             const decisao = document.getElementById('med-decisao').value;
-            const isClosing = decisao.includes('Encerrar');
+            const isClosing = isClosingDecision(decisao);
             occ.risco = riscoInput.value;
             occ.cid = document.getElementById('med-cid').value;
             occ.sinais = { consciência: document.getElementById('med-consciencia').value, respiração: document.getElementById('med-respiracao').value, pa: document.getElementById('med-pa').value || 'Não aferida', sato2: document.getElementById('med-sato2').value || 'Não aferida' };
@@ -1432,11 +1441,23 @@
             occ.medicoOperator = `${currentOperator.name} (${currentOperator.registro})`;
             occ.updatedAt = Date.now();
             occ.stage = isClosing ? 'ENCERRADA' : 'AGUARDANDO_DESPACHO';
-            if (isClosing) occ.closedAt = Date.now();
+            if (isClosing) {
+                occ.closedAt = Date.now();
+                occ.viaturaId = null;
+                occ.viaturaIds = [];
+            }
             saveAllState();
             selectedMedicoOccId = null;
             document.getElementById('form-medico').classList.add('hidden');
             document.getElementById('medico-empty-state').classList.remove('hidden');
+            playTone('confirm');
+            showToast(
+                isClosing ? 'Ocorrência Encerrada' : 'Enviado ao Rádio',
+                isClosing
+                    ? `${occ.id} encerrado na Regulação Médica (${decisao}) sem envio ao Rádio.`
+                    : `${occ.id} liberado para despacho da frota.`,
+                isClosing ? 'blue' : 'green'
+            );
             renderAll();
             await postToServer({ action: 'SAVE_OCCURRENCE', actor: `${currentOperator.name} (${currentOperator.registro})`, occurrence: occ });
         }
@@ -1667,8 +1688,8 @@
         }
 
         function renderRadioAndFleet() {
-            const activeOccs = occurrences.filter(o => o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO');
-            document.getElementById('radio-pending-count').textContent = occurrences.filter(o => o.stage === 'AGUARDANDO_DESPACHO').length;
+            const activeOccs = occurrences.filter(o => (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO') && !isClosingDecision(o.decisao));
+            document.getElementById('radio-pending-count').textContent = occurrences.filter(o => o.stage === 'AGUARDANDO_DESPACHO' && !isClosingDecision(o.decisao)).length;
             document.getElementById('radio-mission-count').textContent = occurrences.filter(o => o.stage === 'EM_MISSAO').length;
             document.getElementById('radio-occurrences-grid').innerHTML = activeOccs.length === 0
                 ? '<div class="col-span-full text-center py-8 text-xs text-slate-500">Nenhuma ocorrência pendente de despacho.</div>'
