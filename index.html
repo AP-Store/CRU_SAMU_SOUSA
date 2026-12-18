@@ -42,6 +42,13 @@
         .samu-badge-192 { display: inline-flex; flex-direction: column; line-height: 0.92; font-weight: 900; letter-spacing: -0.03em; user-select: none; }
         .samu-badge-192 .word-samu { color: #F37021; font-size: 1.55rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
         .samu-badge-192 .word-192 { color: #E11D48; font-size: 2.15rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+
+        .ops-uppercase,
+        .ops-uppercase input:not([type="password"]):not([type="email"]):not([type="url"]),
+        .ops-uppercase textarea,
+        .ops-uppercase select {
+            text-transform: uppercase;
+        }
     </style>
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-samu-orange selection:text-white transition-colors duration-200">
@@ -163,7 +170,7 @@
     <main id="main-workspace" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6">
 
         <!-- TARM -->
-        <section id="view-tarm" class="view-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section id="view-tarm" class="view-section ops-uppercase hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4 mb-5">
                     <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-samu-orange/15 border border-samu-orange/40 flex items-center justify-center text-samu-orange"><i class="fa-solid fa-phone-volume text-lg"></i></div><div><h2 class="text-base sm:text-lg font-bold">Abertura de Ocorrência • Telefonia 192</h2><p class="text-xs text-slate-500">Central de Regulação Samu Regional Sousa-PB • ID diário zera às 00h</p></div></div>
@@ -209,7 +216,7 @@
         </section>
 
         <!-- MÉDICO -->
-        <section id="view-medico" class="view-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section id="view-medico" class="view-section ops-uppercase hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
                 <h2 class="text-base font-bold border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">Aguardando Decisão Médica</h2>
                 <div id="medico-queue-list" class="space-y-3 overflow-y-auto max-h-[650px] pr-1 flex-1"></div>
@@ -233,7 +240,7 @@
                         <div><label class="block text-[11px] mb-1">Respiração</label><select id="med-respiracao" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs"><option value="Eupneico / Normal">Eupneico / Normal</option><option value="Dispneia Leve/Moderada">Dispneia Leve/Moderada</option><option value="Dispneia Grave / Cianose">Dispneia Grave / Cianose</option><option value="Apneia / Parada">Apneia / Parada</option></select></div>
                         <div><label class="block text-[11px] mb-1">PA / Pulso</label><input type="text" id="med-pa" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono"></div>
                         <div><label class="block text-[11px] mb-1">SatO₂ / HGT</label><input type="text" id="med-sato2" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono"></div>
-                        <div><label class="block text-[11px] mb-1">CID-10 *</label><select id="med-cid" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs"></select></div>
+                        <div><label class="block text-[11px] mb-1">CID-10 * (Digite p/ buscar)</label><input type="text" id="med-cid" list="cid-datalist" required autocomplete="off" placeholder="Digite código ou doença..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none focus:border-samu-orange"><datalist id="cid-datalist"></datalist></div>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <label class="cursor-pointer"><input type="radio" name="med-risco" value="Vermelho" required class="peer sr-only"><div class="p-3 rounded-xl bg-red-950/30 border-2 border-red-900/50 peer-checked:border-red-500 text-xs font-extrabold text-red-400">VERMELHO</div></label>
@@ -243,7 +250,7 @@
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950/80 p-4 rounded-xl border border-slate-800">
                         <div><label class="block text-xs font-bold mb-1.5">Conduta *</label><select id="med-decisao" onchange="toggleDestinationField()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold"><option value="Envio de USB (Suporte Básico)">Envio de USB (Suporte Básico)</option><option value="Envio de USA (Suporte Avançado - UTI)">Envio de USA (Suporte Avançado - UTI)</option><option value="Envio Conjunto (USB + USA)">Apoio Conjunto (USB + USA)</option><option value="Orientação Médica (Encerrar)">Orientação Médica / Telemedicina (Encerrar)</option><option value="Chamado Improcedente / Trote (Encerrar)">Chamado Improcedente / Trote (Encerrar)</option></select></div>
-                        <div id="med-destino-wrapper"><label class="block text-xs font-bold mb-1.5">Unidade de Destino (PB)</label><select id="med-destino" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm"></select></div>
+                        <div id="med-destino-wrapper"><label class="block text-xs font-bold mb-1.5">Unidade de Destino (PB) (Digite p/ buscar)</label><input type="text" id="med-destino" list="destination-datalist" autocomplete="off" placeholder="Digite hospital, UPA ou município..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-samu-orange"><datalist id="destination-datalist"></datalist></div>
                     </div>
                     <div><label class="block text-xs font-semibold mb-1">Parecer Médico *</label><textarea id="med-parecer" rows="2" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea></div>
                     <div class="flex justify-end"><button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-check-double"></i> Validar Regulação Médica</button></div>
@@ -252,7 +259,7 @@
         </section>
 
         <!-- RÁDIO -->
-        <section id="view-radio" class="view-section hidden space-y-6">
+        <section id="view-radio" class="view-section ops-uppercase hidden space-y-6">
             <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
                     <div><h2 class="text-base sm:text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-tower-broadcast text-samu-orange"></i><span>Ocorrências Reguladas & Controle de Missão (QTI / QTH / QTA)</span></h2><p class="text-xs text-slate-500">Origem, endereço completo, referência, Google Maps, apoio, redirecionamento ou cancelamento individual de VTR</p></div>
@@ -752,17 +759,35 @@
             document.getElementById('med-referencia').textContent = `Referência: ${occ.referencia || 'Não informada'}`;
             document.getElementById('med-tarm-author').textContent = `Aberto por: ${occ.tarmOperator || 'TARM'}`;
             document.getElementById('med-queixa-tarm').textContent = occ.queixa;
+            document.getElementById('med-cid').value = occ.cid || '';
+            document.getElementById('med-destino').value = (occ.destino && occ.destino !== 'Não se aplica (Encerrado)') ? occ.destino : '';
+            document.getElementById('med-parecer').value = occ.parecer || '';
             document.getElementById('med-wait-timer').textContent = formatDuration(Date.now() - Number(occ.createdAt));
             toggleDestinationField(); renderMedicoQueue();
         }
-        function toggleDestinationField() { const isClosing = isClosingDecision(document.getElementById('med-decisao').value); document.getElementById('med-destino-wrapper').classList.toggle('opacity-40', isClosing); document.getElementById('med-destino-wrapper').classList.toggle('pointer-events-none', isClosing); }
+        function toggleDestinationField() { const isClosing = isClosingDecision(document.getElementById('med-decisao').value); const wrap = document.getElementById('med-destino-wrapper'); const destInput = document.getElementById('med-destino'); wrap.classList.toggle('opacity-40', isClosing); wrap.classList.toggle('pointer-events-none', isClosing); if (isClosing && destInput) destInput.value = ''; }
+        function resolveCatalogMatch(typedValue, catalogEntries, allowEmpty = false) {
+            const raw = String(typedValue || '').trim();
+            if (!raw) return allowEmpty ? '' : null;
+            const norm = raw.toLowerCase();
+            const exact = catalogEntries.find(e => e.label.toLowerCase() === norm || e.value.toLowerCase() === norm || e.code.toLowerCase() === norm);
+            if (exact) return exact.value;
+            const prefix = catalogEntries.find(e => e.label.toLowerCase().startsWith(norm) || e.code.toLowerCase().startsWith(norm));
+            return prefix ? prefix.value : null;
+        }
         async function handleMedicalRegulation(e) {
             e.preventDefault(); if (!currentOperator || !selectedMedicoOccId) return;
             const occ = occurrences.find(o => o.id === selectedMedicoOccId); const riscoInput = document.querySelector('input[name="med-risco"]:checked');
             if (!occ || !riscoInput) return showToast('Risco Obrigatório', 'Selecione a cor de risco.', 'red');
+            const cidCatalog = cids.map(c => ({ code: String(c.code || '').trim(), label: `${c.code} - ${c.description}`, value: `${c.code} - ${c.description}` }));
+            const resolvedCid = resolveCatalogMatch(document.getElementById('med-cid').value, cidCatalog, false);
+            if (!resolvedCid) return showToast('CID-10 Inválido', 'Selecione ou digite um CID-10 válido da base cadastrada.', 'red');
             const decisao = document.getElementById('med-decisao').value, isClosing = isClosingDecision(decisao);
-            occ.risco = riscoInput.value; occ.cid = document.getElementById('med-cid').value; occ.decisao = decisao;
-            occ.destino = isClosing ? 'Não se aplica (Encerrado)' : document.getElementById('med-destino').value;
+            const destCatalog = destinations.map(d => ({ code: String(d.name || '').trim(), label: `${d.name}${d.municipality ? ` (${d.municipality})` : ''}`, value: String(d.name || '').trim() }));
+            const resolvedDest = isClosing ? 'Não se aplica (Encerrado)' : resolveCatalogMatch(document.getElementById('med-destino').value, destCatalog, false);
+            if (!isClosing && !resolvedDest) return showToast('Destino Inválido', 'Selecione ou digite uma unidade de destino válida da base.', 'red');
+            occ.risco = riscoInput.value; occ.cid = resolvedCid; occ.decisao = decisao;
+            occ.destino = resolvedDest;
             occ.parecer = document.getElementById('med-parecer').value.trim(); occ.medicoOperator = `${currentOperator.name} (${currentOperator.registro})`;
             occ.updatedAt = Date.now(); occ.stage = isClosing ? 'ENCERRADA' : 'AGUARDANDO_DESPACHO';
             if (isClosing) { occ.closedAt = Date.now(); occ.viaturaId = null; occ.viaturaIds = []; }
@@ -1092,7 +1117,12 @@
 
         function getAllMunicipalities() { const s = new Set(municipalities.filter(m => m.active !== false).map(m => m.name)); fleet.forEach(b => { if (b.municipio) s.add(b.municipio); }); return Array.from(s); }
         function renderMunicipalitySelect() { const el = document.getElementById('tarm-municipio'); if (!el) return; const prev = el.value, muns = getAllMunicipalities(); el.innerHTML = muns.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join(''); if (prev && muns.includes(prev)) el.value = prev; }
-        function renderMedicalSelects() { document.getElementById('med-cid').innerHTML = cids.map(c => `<option value="${escapeHtml(c.code)} - ${escapeHtml(c.description)}">${escapeHtml(c.code)} - ${escapeHtml(c.description)}</option>`).join(''); document.getElementById('med-destino').innerHTML = destinations.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}${d.municipality ? ` (${escapeHtml(d.municipality)})` : ''}</option>`).join(''); }
+        function renderMedicalSelects() {
+            const cidDl = document.getElementById('cid-datalist');
+            const destDl = document.getElementById('destination-datalist');
+            if (cidDl) cidDl.innerHTML = cids.filter(c => c.active !== false).map(c => `<option value="${escapeHtml(`${c.code} - ${c.description}`)}"></option>`).join('');
+            if (destDl) destDl.innerHTML = destinations.filter(d => d.active !== false).map(d => `<option value="${escapeHtml(d.name)}" label="${escapeHtml(d.municipality ? `${d.name} (${d.municipality})` : d.name)}"></option>`).join('');
+        }
         function getRiskBadge(r) { return ({ Vermelho: 'bg-red-600 text-white border-red-400', Amarelo: 'bg-amber-500 text-slate-950 border-amber-300', Verde: 'bg-emerald-500 text-slate-950 border-emerald-300', Azul: 'bg-sky-500 text-slate-950 border-sky-300' })[r] || 'bg-slate-600 text-white border-slate-500'; }
         function renderTopStats() { document.getElementById('badge-medico').textContent = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length; document.getElementById('badge-radio').textContent = occurrences.filter(o => (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO') && !isClosingDecision(o.decisao)).length; document.getElementById('tarm-queue-count').textContent = `${occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length} na fila`; document.getElementById('header-active-bases-count').textContent = `${fleet.filter(v => v.active).length} Bases Ativas`; }
         function renderTarmQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); document.getElementById('tarm-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Nenhum chamado aguardando triagem médica.</div>' : waiting.map(occ => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5"><div class="flex justify-between mb-1"><span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(occ.id)}</span><span class="font-mono text-[11px]" data-timer-start="${occ.createdAt}">${formatDuration(Date.now() - Number(occ.createdAt))}</span></div><p class="text-xs font-bold">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-indigo-300 font-semibold">Origem: ${escapeHtml(occ.origem || 'Domicílio')}</p><p class="text-[11px] text-slate-400">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p><p class="text-[11px] text-amber-300">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</p><div class="mt-2 flex justify-end"><button type="button" onclick="switchTab('medico'); selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="text-xs font-bold text-samu-orange hover:underline">Abrir na Regulação →</button></div></div>`).join(''); }
