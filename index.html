@@ -141,7 +141,12 @@
     ========================================================================== -->
     <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex flex-col justify-between overflow-y-auto transition-colors duration-200">
         <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-            <div class="w-24 hidden sm:block"></div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="handleInstallPwaClick()" class="btn-install-app px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Instalar APP</span>
+                </button>
+            </div>
             <div class="flex items-center justify-center gap-2.5">
                 <span data-emblem-slot="login-top" data-size="28"></span>
                 <span class="text-xs sm:text-sm font-extrabold tracking-widest uppercase text-slate-900 dark:text-white">
@@ -248,10 +253,11 @@
                     </div>
                 </div>
 
-                <div class="border-t-[3px] border-[#c81e1e] bg-slate-50 dark:bg-slate-950/80 px-5 py-3.5 text-center">
-                    <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Acesso restrito a usuários autorizados</p>
-                    <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">V1.2.0 • SINCRONIZADO COM GOOGLE SHEETS</p>
-                    <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                <div class="border-t-[3px] border-[#c81e1e] bg-slate-50 dark:bg-slate-950/90 px-5 py-4 text-center space-y-1">
+                    <p class="text-xs font-extrabold tracking-wide text-slate-800 dark:text-slate-200">V1.0.0 | TELA DE LOGIN</p>
+                    <p class="text-xs font-bold text-samu-orange">AP Store - Desenvolvimento de Sistemas</p>
+                    <p class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">(83) 9 8639-4999</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
                         Central de Regulação Samu Regional Sousa-PB • Padrão e-SUS SAMU 192 / DATASUS
                     </p>
                 </div>
@@ -288,6 +294,11 @@
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <button type="button" onclick="handleInstallPwaClick()" class="btn-install-app px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Instalar APP</span>
+                </button>
+
                 <!-- Sync Indicator & Manual Refresh -->
                 <button type="button" onclick="syncFromServer(true)" id="btn-sync-now" title="Sincronizar agora com a planilha" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-2">
                     <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -419,7 +430,10 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Município (Regional Sousa) <span class="text-red-500">*</span></label>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">Município (Regional Sousa) <span class="text-red-500">*</span></label>
+                                <button type="button" onclick="openAdmSubtabAndFocus('municipalities')" class="text-[11px] font-bold text-samu-orange hover:underline">+ Cadastrar</button>
+                            </div>
                             <select id="tarm-municipio" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-samu-orange rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white outline-none transition"></select>
                         </div>
                     </div>
@@ -612,19 +626,11 @@
                                 <input type="text" id="med-sato2" placeholder="Ex: 92% / 240mg/dL" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white font-mono outline-none">
                             </div>
                             <div class="col-span-2 sm:col-span-1">
-                                <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">CID-10 Presumido <span class="text-red-500">*</span></label>
-                                <select id="med-cid" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white outline-none">
-                                    <option value="R07.4 - Dor torácica NE">R07.4 - Dor torácica</option>
-                                    <option value="I21.9 - Infarto agudo do miocárdio">I21.9 - IAM Presumido</option>
-                                    <option value="I64 - AVC não especificado">I64 - AVC Agudo</option>
-                                    <option value="V89.2 - Acidente de trânsito">V89.2 - Trauma Trânsito</option>
-                                    <option value="S06.9 - Traumatismo intracraniano">S06.9 - TCE</option>
-                                    <option value="O80.0 - Parto espontâneo">O80.0 - Trabalho de Parto</option>
-                                    <option value="J96.0 - Insuficiência respiratória">J96.0 - Insuf. Respiratória</option>
-                                    <option value="F29 - Psicose não orgânica NE">F29 - Surto Psiquiátrico</option>
-                                    <option value="R50.9 - Febre não especificada">R50.9 - Síndrome Febril</option>
-                                    <option value="Z71.9 - Aconselhamento / Orientação">Z71.9 - Orientação Médica</option>
-                                </select>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-[11px] text-slate-500 dark:text-slate-400">CID-10 Presumido <span class="text-red-500">*</span></label>
+                                    <button type="button" onclick="openAdmSubtabAndFocus('cids')" class="text-[10px] font-bold text-samu-orange hover:underline">+ CID</button>
+                                </div>
+                                <select id="med-cid" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white outline-none"></select>
                             </div>
                         </div>
                     </div>
@@ -691,15 +697,11 @@
                         </div>
 
                         <div id="med-destino-wrapper">
-                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Unidade de Destino Pactuada (Rede Regional)</label>
-                            <select id="med-destino" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-samu-orange rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none">
-                                <option value="Hospital Regional de Sousa (HRS)">Hospital Regional de Sousa (HRS)</option>
-                                <option value="UPA 24h de Sousa">UPA 24h de Sousa</option>
-                                <option value="Maternidade / Bloco Obstétrico HRS">Maternidade / Bloco Obstétrico HRS</option>
-                                <option value="CAPS / Rede de Atenção Psicossocial">CAPS / Rede de Atenção Psicossocial</option>
-                                <option value="Unidade Mista Local (Município Origem)">Unidade Mista Local (Município de Origem)</option>
-                                <option value="Hospital Regional de Cajazeiras (Alta Complex.)">Hospital Regional de Cajazeiras (Alta Complex.)</option>
-                            </select>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">Unidade de Destino Pactuada (Rede PB)</label>
+                                <button type="button" onclick="openAdmSubtabAndFocus('destinations')" class="text-[11px] font-bold text-samu-orange hover:underline">+ Cadastrar Unidade</button>
+                            </div>
+                            <select id="med-destino" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:border-samu-orange rounded-xl px-3 py-2.5 text-sm text-slate-900 dark:text-white outline-none"></select>
                         </div>
                     </div>
 
@@ -729,7 +731,7 @@
                             <i class="fa-solid fa-tower-broadcast text-samu-orange"></i>
                             <span>Ocorrências Reguladas & Controle de Missão (QTI / QTH / QTA)</span>
                         </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Central de Regulação Samu Regional Sousa-PB • Despacho e tempos operacionais</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Central de Regulação Samu Regional Sousa-PB • Despacho múltiplo, apoio e tempos operacionais</p>
                     </div>
                     <div class="flex items-center gap-2 text-xs">
                         <span class="px-2.5 py-1 rounded-lg bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-500/30 font-semibold">
@@ -870,7 +872,7 @@
                                 <th class="py-2.5 px-3">Paciente / Queixa</th>
                                 <th class="py-2.5 px-3">Risco</th>
                                 <th class="py-2.5 px-3">CID-10</th>
-                                <th class="py-2.5 px-3">Viatura / Base</th>
+                                <th class="py-2.5 px-3">Viatura(s) / Base</th>
                                 <th class="py-2.5 px-3">Equipe Responsável</th>
                                 <th class="py-2.5 px-3">Status</th>
                             </tr>
@@ -887,13 +889,25 @@
         <section id="view-adm" class="view-section hidden space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="subtab-staff-btn" onclick="switchAdmSubtab('staff')" class="px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold transition flex items-center gap-2">
+                    <button type="button" id="subtab-staff-btn" onclick="switchAdmSubtab('staff')" class="adm-subtab-btn px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold transition flex items-center gap-2">
                         <i class="fa-solid fa-users"></i>
-                        <span>Profissionais (TARM / Médico / Rádio / ADM)</span>
+                        <span>Profissionais</span>
                     </button>
-                    <button type="button" id="subtab-bases-btn" onclick="switchAdmSubtab('bases')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2">
+                    <button type="button" id="subtab-bases-btn" onclick="switchAdmSubtab('bases')" class="adm-subtab-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2">
                         <i class="fa-solid fa-hospital"></i>
-                        <span>Bases Descentralizadas & CNES Automático</span>
+                        <span>Bases & CNES</span>
+                    </button>
+                    <button type="button" id="subtab-municipalities-btn" onclick="switchAdmSubtab('municipalities')" class="adm-subtab-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-map-pin"></i>
+                        <span>Municípios</span>
+                    </button>
+                    <button type="button" id="subtab-cids-btn" onclick="switchAdmSubtab('cids')" class="adm-subtab-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-notes-medical"></i>
+                        <span>CID-10</span>
+                    </button>
+                    <button type="button" id="subtab-destinations-btn" onclick="switchAdmSubtab('destinations')" class="adm-subtab-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-building-flag"></i>
+                        <span>Unidades de Destino (PB)</span>
                     </button>
                 </div>
 
@@ -903,8 +917,8 @@
                 </button>
             </div>
 
-            <!-- SUB-TAB: STAFF -->
-            <div id="adm-staff-panel" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- SUB-TAB 1: STAFF -->
+            <div id="adm-staff-panel" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit">
                     <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
                         <h2 id="staff-form-title" class="text-base font-bold text-slate-900 dark:text-white">Cadastrar Profissional</h2>
@@ -993,8 +1007,8 @@
                 </div>
             </div>
 
-            <!-- SUB-TAB: BASES & AUTO CNES -->
-            <div id="adm-bases-panel" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- SUB-TAB 2: BASES & AUTO CNES -->
+            <div id="adm-bases-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit">
                     <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
                         <div>
@@ -1069,6 +1083,128 @@
                     <div id="bases-management-list" class="space-y-3 max-h-[580px] overflow-y-auto pr-1"></div>
                 </div>
             </div>
+
+            <!-- SUB-TAB 3: MUNICÍPIOS -->
+            <div id="adm-municipalities-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit space-y-5">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">Cadastrar Município (Regional)</h2>
+                        <form id="form-municipality" onsubmit="handleSaveMunicipality(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nome do Município <span class="text-red-500">*</span></label>
+                                <input type="text" id="mun-name" required placeholder="Ex: São João do Rio do Peixe" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Código IBGE (Opcional)</label>
+                                <input type="text" id="mun-code" placeholder="Ex: 2513802" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+                                Adicionar Município
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Importar Vários Municípios (1 por linha)</h3>
+                        <textarea id="bulk-municipalities-text" rows="4" placeholder="Ex:&#10;São João do Rio do Peixe&#10;Uiraúna;2517001&#10;Poço de José de Moura" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono outline-none"></textarea>
+                        <button type="button" onclick="handleBulkMunicipalities()" class="mt-2 w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+                            Importar Lista de Municípios
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Municípios Disponíveis no TARM</h3>
+                        <span id="municipalities-count-badge" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-mono text-xs font-bold">0</span>
+                    </div>
+                    <div id="municipalities-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[540px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 4: CID-10 -->
+            <div id="adm-cids-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit space-y-5">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">Cadastrar CID-10 (Tela do Médico)</h2>
+                        <form id="form-cid" onsubmit="handleSaveCid(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Código CID-10 <span class="text-red-500">*</span></label>
+                                <input type="text" id="cid-code" required placeholder="Ex: I10 ou S72.0" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Descrição Clínica <span class="text-red-500">*</span></label>
+                                <input type="text" id="cid-desc" required placeholder="Ex: Hipertensão essencial" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+                                Salvar CID-10
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Importar Planilha / Lista CID-10 (1 por linha)</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Formato: <code>CODIGO;Descrição</code> (ou <code>CODIGO - Descrição</code>)</p>
+                        <textarea id="bulk-cid-text" rows="5" placeholder="Ex:&#10;I10;Hipertensão essencial&#10;J18.9;Pneumonia não especificada&#10;K35.8;Apendicite aguda" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono outline-none"></textarea>
+                        <button type="button" onclick="handleBulkCids()" class="mt-2 w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+                            Importar CID-10 em Lote
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Catálogo CID-10 Cadastrado</h3>
+                        <span id="cids-count-badge" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-mono text-xs font-bold">0</span>
+                    </div>
+                    <div id="cids-list" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- SUB-TAB 5: UNIDADES DE DESTINO (PB) -->
+            <div id="adm-destinations-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl h-fit space-y-5">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">Cadastrar Unidade de Destino (PB)</h2>
+                        <form id="form-destination" onsubmit="handleSaveDestination(event)" class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Nome da Unidade <span class="text-red-500">*</span></label>
+                                <input type="text" id="dest-name" required placeholder="Ex: Hospital de Emergência e Trauma de Campina Grande" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Município (PB)</label>
+                                    <input type="text" id="dest-muni" placeholder="Ex: Campina Grande / Sousa" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Tipo de Unidade</label>
+                                    <input type="text" id="dest-type" value="Hospital / Unidade PB" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white outline-none">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow transition">
+                                Salvar Unidade de Destino
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Importar Planilha de Unidades da PB (1 por linha)</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Formato: <code>Nome da Unidade;Município;Tipo</code></p>
+                        <textarea id="bulk-dest-text" rows="5" placeholder="Ex:&#10;Hospital Regional de Patos;Patos;Hospital Regional&#10;UPA 24h de Cajazeiras;Cajazeiras;UPA 24h" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono outline-none"></textarea>
+                        <button type="button" onclick="handleBulkDestinations()" class="mt-2 w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+                            Importar Unidades em Lote
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Unidades de Destino Cadastradas (PB)</h3>
+                        <span id="destinations-count-badge" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-mono text-xs font-bold">0</span>
+                    </div>
+                    <div id="destinations-list" class="space-y-2 max-h-[540px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -1077,27 +1213,31 @@
     <footer id="main-footer" class="hidden bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800/80 py-3 px-4 mt-8">
         <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span class="font-semibold text-slate-700 dark:text-slate-300">Central de Regulação Samu Regional Sousa-PB • CNES 3783618</span>
-            <span>Padrão e-SUS SAMU 192 / SIA-DATASUS • 10ª Região de Saúde da Paraíba</span>
+            <span>AP Store - Desenvolvimento de Sistemas • Padrão e-SUS SAMU 192 / SIA-DATASUS</span>
         </div>
     </footer>
 
-    <!-- DISPATCH MODAL -->
+    <!-- DISPATCH MODAL (MULTI-VEHICLE + SUPPORT) -->
     <div id="dispatch-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
-                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 id="dispatch-modal-title" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <i class="fa-solid fa-truck-fast text-samu-orange"></i>
-                    <span>Despachar Viatura (QTI)</span>
+                    <span>Despachar Viatura(s) (QTI)</span>
                 </h3>
                 <button type="button" onclick="closeDispatchModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
             <div id="dispatch-modal-info" class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-1 mb-4"></div>
-            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Selecione uma Viatura Disponível na Rede Regional:</label>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-2">Marque uma ou mais viaturas disponíveis para acionar:</label>
             <div id="dispatch-vehicle-list" class="space-y-2 max-h-64 overflow-y-auto pr-1 mb-5"></div>
             <div class="flex justify-end gap-2">
                 <button type="button" onclick="closeDispatchModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300">Cancelar</button>
+                <button type="button" onclick="confirmMultiDispatch()" class="px-5 py-2 rounded-xl bg-samu-orange hover:bg-orange-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>Confirmar Envio (QTI)</span>
+                </button>
             </div>
         </div>
     </div>
@@ -1137,11 +1277,14 @@
         const PWA_BASE_PATH = '/CRU_SAMU_SOUSA/';
 
         const STORAGE_KEYS = {
-            USERS: 'samu_sousa_users_v3',
-            FLEET: 'samu_sousa_fleet_v3',
-            OCCURRENCES: 'samu_sousa_occurrences_v3',
-            OPERATOR: 'samu_sousa_operator_v3',
-            THEME: 'samu_sousa_theme_v3'
+            USERS: 'samu_sousa_users_v4',
+            FLEET: 'samu_sousa_fleet_v4',
+            OCCURRENCES: 'samu_sousa_occurrences_v4',
+            MUNICIPALITIES: 'samu_sousa_municipalities_v4',
+            CIDS: 'samu_sousa_cids_v4',
+            DESTINATIONS: 'samu_sousa_destinations_v4',
+            OPERATOR: 'samu_sousa_operator_v4',
+            THEME: 'samu_sousa_theme_v4'
         };
 
         const DEFAULT_USERS = [
@@ -1168,10 +1311,38 @@
             { id: 'BASE-08', name: 'USB Base São José L. Tapada', type: 'USB', cnes: '6912203', base: 'Base Descentralizada São José da Lagoa Tapada', municipio: 'São José da Lagoa Tapada', active: true, status: 'Disponível na Base', currentOccId: null }
         ];
 
-        const BASE_MUNICIPALITIES = [
-            'Sousa', 'Aparecida', 'Lastro', 'Marizópolis',
-            'Nazarezinho', 'Santa Cruz', 'São Francisco',
-            'São José da Lagoa Tapada', 'Vieirópolis'
+        const DEFAULT_MUNICIPALITIES = [
+            { id: 'mun-sousa', name: 'Sousa', code: '2516201', active: true },
+            { id: 'mun-aparecida', name: 'Aparecida', code: '2500908', active: true },
+            { id: 'mun-lastro', name: 'Lastro', code: '2508208', active: true },
+            { id: 'mun-marizopolis', name: 'Marizópolis', code: '2509057', active: true },
+            { id: 'mun-nazarezinho', name: 'Nazarezinho', code: '2509909', active: true },
+            { id: 'mun-santa-cruz', name: 'Santa Cruz', code: '2513307', active: true },
+            { id: 'mun-sao-francisco', name: 'São Francisco', code: '2513943', active: true },
+            { id: 'mun-sao-jose-lagoa-tapada', name: 'São José da Lagoa Tapada', code: '2514008', active: true },
+            { id: 'mun-vieiropolis', name: 'Vieirópolis', code: '2517209', active: true }
+        ];
+
+        const DEFAULT_CIDS = [
+            { id: 'cid-1', code: 'R07.4', description: 'Dor torácica NE', active: true },
+            { id: 'cid-2', code: 'I21.9', description: 'Infarto agudo do miocárdio', active: true },
+            { id: 'cid-3', code: 'I64', description: 'AVC não especificado', active: true },
+            { id: 'cid-4', code: 'V89.2', description: 'Acidente de trânsito', active: true },
+            { id: 'cid-5', code: 'S06.9', description: 'Traumatismo intracraniano', active: true },
+            { id: 'cid-6', 'code': 'O80.0', description: 'Parto espontâneo', active: true },
+            { id: 'cid-7', code: 'J96.0', description: 'Insuficiência respiratória', active: true },
+            { id: 'cid-8', code: 'F29', description: 'Psicose não orgânica NE', active: true },
+            { id: 'cid-9', code: 'R50.9', description: 'Febre não especificada', active: true },
+            { id: 'cid-10', code: 'Z71.9', description: 'Aconselhamento / Orientação', active: true }
+        ];
+
+        const DEFAULT_DESTINATIONS = [
+            { id: 'dest-1', name: 'Hospital Regional de Sousa (HRS)', municipality: 'Sousa', type: 'Hospital Regional', active: true },
+            { id: 'dest-2', name: 'UPA 24h de Sousa', municipality: 'Sousa', type: 'UPA 24h', active: true },
+            { id: 'dest-3', name: 'Maternidade / Bloco Obstétrico HRS', municipality: 'Sousa', type: 'Maternidade', active: true },
+            { id: 'dest-4', name: 'CAPS / Rede de Atenção Psicossocial', municipality: 'Sousa', type: 'RAPS / CAPS', active: true },
+            { id: 'dest-5', name: 'Unidade Mista Local (Município Origem)', municipality: 'Regional', type: 'Unidade Mista', active: true },
+            { id: 'dest-6', name: 'Hospital Regional de Cajazeiras (Alta Complex.)', municipality: 'Cajazeiras', type: 'Hospital Regional', active: true }
         ];
 
         function loadStorage(key, fallback) {
@@ -1211,15 +1382,69 @@
             };
         }
 
+        function normalizeOccurrence(raw) {
+            let vIds = [];
+            if (Array.isArray(raw.viaturaIds)) {
+                vIds = raw.viaturaIds.map(String).filter(Boolean);
+            } else if (raw.viaturaIdsJson) {
+                try {
+                    const parsed = JSON.parse(raw.viaturaIdsJson);
+                    if (Array.isArray(parsed)) vIds = parsed.map(String).filter(Boolean);
+                } catch (_) {}
+            }
+            if (vIds.length === 0 && raw.viaturaId) {
+                vIds = [String(raw.viaturaId)];
+            }
+            return Object.assign({}, raw, {
+                viaturaId: raw.viaturaId || (vIds[0] || null),
+                viaturaIds: vIds
+            });
+        }
+
         let users = loadStorage(STORAGE_KEYS.USERS, DEFAULT_USERS).map(normalizeUser);
         let fleet = loadStorage(STORAGE_KEYS.FLEET, DEFAULT_FLEET).map(normalizeFleetItem);
-        let occurrences = loadStorage(STORAGE_KEYS.OCCURRENCES, []);
+        let occurrences = loadStorage(STORAGE_KEYS.OCCURRENCES, []).map(normalizeOccurrence);
+        let municipalities = loadStorage(STORAGE_KEYS.MUNICIPALITIES, DEFAULT_MUNICIPALITIES);
+        let cids = loadStorage(STORAGE_KEYS.CIDS, DEFAULT_CIDS);
+        let destinations = loadStorage(STORAGE_KEYS.DESTINATIONS, DEFAULT_DESTINATIONS);
         let currentOperator = loadStorage(STORAGE_KEYS.OPERATOR, null);
 
         let selectedMedicoOccId = null;
         let activeDispatchOccId = null;
+        let activeDispatchIsSupport = false;
         let pendingConfirmCallback = null;
         let isSyncing = false;
+        let pendingMutationCount = 0;
+
+        /* ---------------- PWA INSTALL PROMPT ---------------- */
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        async function handleInstallPwaClick() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                showToast('Aplicativo Instalado', 'Você já está executando o sistema como aplicativo.', 'green');
+                return;
+            }
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    showToast('Instalação Iniciada', 'O aplicativo está sendo adicionado ao seu dispositivo.', 'green');
+                }
+                deferredInstallPrompt = null;
+                return;
+            }
+            showToast(
+                'Instalar Aplicativo',
+                'No Chrome/Edge: clique no ícone de instalar na barra de endereço ou em "Instalar aplicativo". No iPhone: Compartilhar > Adicionar à Tela de Início.',
+                'blue'
+            );
+        }
 
         function hasConfiguredBackend() {
             return typeof URL_WEBAPP_EXEC === 'string' && URL_WEBAPP_EXEC.startsWith('https://');
@@ -1254,7 +1479,7 @@
                 setSyncIndicator('offline', 'Modo Local (Configure /exec)');
                 return false;
             }
-            if (isSyncing) return false;
+            if (isSyncing || pendingMutationCount > 0) return false;
 
             isSyncing = true;
             setSyncIndicator('syncing', 'Sincronizando...');
@@ -1268,6 +1493,10 @@
                     throw new Error(data && data.error ? data.error : 'Resposta inválida do servidor');
                 }
 
+                if (pendingMutationCount > 0) {
+                    return false;
+                }
+
                 if (Array.isArray(data.users) && data.users.length > 0) {
                     users = data.users.map(normalizeUser);
                 }
@@ -1275,7 +1504,18 @@
                     fleet = data.fleet.map(normalizeFleetItem);
                 }
                 if (Array.isArray(data.occurrences)) {
-                    occurrences = data.occurrences.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+                    occurrences = data.occurrences
+                        .map(normalizeOccurrence)
+                        .sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
+                }
+                if (Array.isArray(data.municipalities) && data.municipalities.length > 0) {
+                    municipalities = data.municipalities;
+                }
+                if (Array.isArray(data.cids) && data.cids.length > 0) {
+                    cids = data.cids;
+                }
+                if (Array.isArray(data.destinations) && data.destinations.length > 0) {
+                    destinations = data.destinations;
                 }
 
                 saveAllState();
@@ -1299,6 +1539,7 @@
 
         async function postToServer(payload) {
             if (!hasConfiguredBackend()) return { ok: false, localOnly: true };
+            pendingMutationCount++;
             setSyncIndicator('syncing', 'Enviando...');
             try {
                 const res = await fetch(URL_WEBAPP_EXEC, {
@@ -1317,6 +1558,8 @@
                 setSyncIndicator('offline', 'Pendente (Offline)');
                 showToast('Aviso de Rede', 'Salvo localmente; sincronize quando a conexão estabilizar.', 'red');
                 return { ok: false, error: err.message };
+            } finally {
+                pendingMutationCount = Math.max(0, pendingMutationCount - 1);
             }
         }
 
@@ -1339,6 +1582,9 @@
             localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
             localStorage.setItem(STORAGE_KEYS.FLEET, JSON.stringify(fleet));
             localStorage.setItem(STORAGE_KEYS.OCCURRENCES, JSON.stringify(occurrences));
+            localStorage.setItem(STORAGE_KEYS.MUNICIPALITIES, JSON.stringify(municipalities));
+            localStorage.setItem(STORAGE_KEYS.CIDS, JSON.stringify(cids));
+            localStorage.setItem(STORAGE_KEYS.DESTINATIONS, JSON.stringify(destinations));
             if (currentOperator) {
                 localStorage.setItem(STORAGE_KEYS.OPERATOR, JSON.stringify(currentOperator));
             } else {
@@ -1566,7 +1812,7 @@
             submitBtn.classList.add('opacity-70');
 
             try {
-                if (hasConfiguredBackend()) {
+                if (hasConfiguredBackend() && pendingMutationCount === 0) {
                     await syncFromServer(false);
                 }
 
@@ -1693,6 +1939,15 @@
             renderAll();
         }
 
+        function openAdmSubtabAndFocus(subtab) {
+            if (!currentOperator || currentOperator.role !== 'ADMIN') {
+                showToast('Acesso Restrito', 'Apenas Coordenação / ADM pode cadastrar novos itens.', 'red');
+                return;
+            }
+            switchTab('adm');
+            switchAdmSubtab(subtab);
+        }
+
         /* =====================================================================
 4. TARM MODULE
         ===================================================================== */
@@ -1784,6 +2039,7 @@
                 destino: null,
                 parecer: null,
                 viaturaId: null,
+                viaturaIds: [],
                 dispatchedAt: null,
                 closedAt: null,
                 responseSeconds: null
@@ -1792,6 +2048,7 @@
             occurrences.unshift(newOcc);
             saveAllState();
             document.getElementById('form-tarm').reset();
+            renderMunicipalitySelect();
             playTone('new_call');
             showToast('Ocorrência Registrada', `Protocolo ${occId} (${newOcc.municipio}) enviado para Regulação Médica.`, 'orange');
             renderAll();
@@ -1810,6 +2067,8 @@
             selectedMedicoOccId = id;
             const occ = occurrences.find(o => o.id === id);
             if (!occ) return;
+
+            renderMedicalSelects();
 
             document.getElementById('medico-empty-state').classList.add('hidden');
             document.getElementById('form-medico').classList.remove('hidden');
@@ -1901,16 +2160,32 @@
         }
 
         /* =====================================================================
-6. RÁDIO OPERADOR & FROTA MODULE
+6. RÁDIO OPERADOR & FROTA MODULE (MULTI-VTR, APOIO & LOCK DE STATUS)
         ===================================================================== */
-        function openDispatchModal(occId) {
+        const busyVehicles = new Set();
+
+        function openDispatchModal(occId, isSupport = false) {
             activeDispatchOccId = occId;
+            activeDispatchIsSupport = isSupport;
             const occ = occurrences.find(o => o.id === occId);
             if (!occ) return;
 
             const modal = document.getElementById('dispatch-modal');
+            const titleEl = document.getElementById('dispatch-modal-title');
             const infoBox = document.getElementById('dispatch-modal-info');
             const listBox = document.getElementById('dispatch-vehicle-list');
+
+            titleEl.innerHTML = isSupport
+                ? '<i class="fa-solid fa-truck-medical text-amber-500"></i><span>Enviar Viatura(s) de Apoio (QTI)</span>'
+                : '<i class="fa-solid fa-truck-fast text-samu-orange"></i><span>Despachar Viatura(s) (QTI)</span>';
+
+            const currentIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
+            const alreadyAssignedNames = currentIds
+                .map(id => {
+                    const found = fleet.find(v => v.id === id);
+                    return found ? found.name : id;
+                })
+                .join(', ');
 
             infoBox.innerHTML = `
                 <div class="flex justify-between font-bold text-slate-900 dark:text-white">
@@ -1919,28 +2194,29 @@
                 </div>
                 <p class="text-slate-600 dark:text-slate-300">${occ.endereco} (${occ.referencia})</p>
                 <p class="text-slate-500 dark:text-slate-400">Destino: <strong class="text-slate-800 dark:text-slate-200">${occ.destino}</strong></p>
+                ${alreadyAssignedNames ? `<p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">Já alocada(s): ${alreadyAssignedNames}</p>` : ''}
             `;
 
-            const available = fleet.filter(v => v.active && v.status === 'Disponível na Base');
+            const available = fleet.filter(v => v.active && v.status === 'Disponível na Base' && !currentIds.includes(v.id));
             if (available.length === 0) {
-                listBox.innerHTML = `<p class="text-xs text-red-600 dark:text-red-400 p-3 bg-red-50 dark:bg-red-950/30 rounded-xl border border-red-200 dark:border-red-900/50">Nenhuma viatura ativa disponível na base no momento.</p>`;
+                listBox.innerHTML = `<p class="text-xs text-red-600 dark:text-red-400 p-3 bg-red-50 dark:bg-red-950/30 rounded-xl border border-red-200 dark:border-red-900/50">Nenhuma viatura adicional disponível na base no momento.</p>`;
             } else {
                 listBox.innerHTML = available.map(v => {
                     const isAdvanced = v.type === 'USA' || v.type === 'EUA';
                     return `
-                        <button type="button" onclick="confirmDispatch('${v.id}')" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-samu-orange transition flex items-center justify-between group">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isAdvanced ? 'bg-red-600 text-white' : 'bg-amber-600 text-white'}">${v.type}</span>
-                                    <span class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-samu-orange">${v.name}</span>
+                        <label class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-samu-orange transition flex items-center justify-between cursor-pointer gap-3">
+                            <div class="flex items-start gap-3">
+                                <input type="checkbox" name="dispatch-vtr-check" value="${v.id}" class="mt-1 w-4 h-4 accent-samu-orange rounded">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isAdvanced ? 'bg-red-600 text-white' : 'bg-amber-600 text-white'}">${v.type}</span>
+                                        <span class="text-xs font-bold text-slate-900 dark:text-white">${v.name}</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${v.base} (${v.municipio}) • CNES: ${v.cnes}</p>
                                 </div>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${v.base} (${v.municipio}) • CNES: ${v.cnes}</p>
                             </div>
-                            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                                <span>Acionar QTI</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </span>
-                        </button>
+                            <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 shrink-0">Disponível</span>
+                        </label>
                     `;
                 }).join('');
             }
@@ -1951,109 +2227,151 @@
 
         function closeDispatchModal() {
             activeDispatchOccId = null;
+            activeDispatchIsSupport = false;
             const modal = document.getElementById('dispatch-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        async function confirmDispatch(vehicleId) {
+        async function confirmMultiDispatch() {
             if (!activeDispatchOccId || !currentOperator) return;
             const occ = occurrences.find(o => o.id === activeDispatchOccId);
-            const veh = fleet.find(v => v.id === vehicleId);
-            if (!occ || !veh) return;
+            if (!occ) return;
 
-            occ.viaturaId = veh.id;
+            const checkedIds = Array.from(document.querySelectorAll('input[name="dispatch-vtr-check"]:checked')).map(el => el.value);
+            if (checkedIds.length === 0) {
+                showToast('Selecione Viatura', 'Marque pelo menos uma viatura disponível para enviar.', 'red');
+                return;
+            }
+
+            const existingIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds.map(String) : (occ.viaturaId ? [String(occ.viaturaId)] : []);
+            const mergedIds = Array.from(new Set([...existingIds, ...checkedIds]));
+            const dispatchedNames = [];
+
+            checkedIds.forEach(vid => {
+                const veh = fleet.find(v => v.id === vid);
+                if (veh) {
+                    veh.status = 'Despachada (QTI)';
+                    veh.currentOccId = occ.id;
+                    dispatchedNames.push(veh.name);
+                }
+            });
+
+            occ.viaturaIds = mergedIds;
+            occ.viaturaId = mergedIds[0] || occ.viaturaId;
             occ.stage = 'EM_MISSAO';
-            occ.dispatchedAt = Date.now();
+            if (!occ.dispatchedAt) occ.dispatchedAt = Date.now();
             occ.updatedAt = Date.now();
             occ.radioOperator = `${currentOperator.name} (${currentOperator.registro})`;
 
-            veh.status = 'Despachada (QTI)';
-            veh.currentOccId = occ.id;
-
             saveAllState();
+            const isSupport = activeDispatchIsSupport;
             closeDispatchModal();
             playTone('dispatch');
-            showToast('Viatura Despachada (QTI)', `${veh.name} acionada para ${occ.municipio}.`, 'green');
+            showToast(
+                isSupport ? 'Apoio Despachado (QTI)' : 'Viatura(s) Despachada(s) (QTI)',
+                `${dispatchedNames.join(', ')} acionada(s) para ${occ.municipio}.`,
+                'green'
+            );
             renderAll();
 
             const actor = `${currentOperator.name} (${currentOperator.registro})`;
             await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: occ });
-            await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
+            for (const vid of checkedIds) {
+                const veh = fleet.find(v => v.id === vid);
+                if (veh) {
+                    await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
+                }
+            }
         }
 
         async function advanceVehicleMission(vehicleId) {
-            if (!currentOperator) return;
+            if (!currentOperator || busyVehicles.has(vehicleId)) return;
             const veh = fleet.find(v => v.id === vehicleId);
             if (!veh) return;
-            const occ = occurrences.find(o => o.id === veh.currentOccId);
 
-            const flow = [
-                'Disponível na Base',
-                'Despachada (QTI)',
-                'No Local (QTH)',
-                'Em Transporte para Destino',
-                'Retornando (QTA)'
-            ];
-            const idx = flow.indexOf(veh.status);
-            if (idx <= 0) return;
+            busyVehicles.add(vehicleId);
+            renderRadioAndFleet();
 
-            if (idx < flow.length - 1) {
-                const nextStatus = flow[idx + 1];
-                veh.status = nextStatus;
-                if (nextStatus === 'No Local (QTH)' && occ && !occ.responseSeconds) {
-                    occ.responseSeconds = Math.max(120, Math.floor((Date.now() - Number(occ.createdAt)) / 1000));
-                }
-                if (occ) {
-                    occ.updatedAt = Date.now();
-                }
-                playTone('confirm');
-                showToast('Etapa Operacional', `${veh.name}: ${nextStatus}`, 'blue');
-            } else {
-                veh.status = 'Disponível na Base';
-                veh.currentOccId = null;
-                if (occ) {
-                    occ.stage = 'ENCERRADA';
-                    occ.closedAt = Date.now();
-                    occ.updatedAt = Date.now();
-                    if (!occ.responseSeconds) {
-                        occ.responseSeconds = Math.max(180, Math.floor((Date.now() - Number(occ.createdAt)) / 1000));
+            try {
+                const occ = occurrences.find(o => o.id === veh.currentOccId);
+                const flow = [
+                    'Disponível na Base',
+                    'Despachada (QTI)',
+                    'No Local (QTH)',
+                    'Em Transporte para Destino',
+                    'Retornando (QTA)'
+                ];
+                const idx = flow.indexOf(veh.status);
+                if (idx <= 0) return;
+
+                if (idx < flow.length - 1) {
+                    const nextStatus = flow[idx + 1];
+                    veh.status = nextStatus;
+                    if (nextStatus === 'No Local (QTH)' && occ && !occ.responseSeconds) {
+                        occ.responseSeconds = Math.max(120, Math.floor((Date.now() - Number(occ.createdAt)) / 1000));
                     }
+                    if (occ) {
+                        occ.updatedAt = Date.now();
+                    }
+                    playTone('confirm');
+                    showToast('Etapa Operacional', `${veh.name}: ${nextStatus}`, 'blue');
+                } else {
+                    veh.status = 'Disponível na Base';
+                    veh.currentOccId = null;
+                    if (occ) {
+                        const remainingActive = fleet.some(other =>
+                            other.id !== veh.id &&
+                            other.currentOccId === occ.id &&
+                            other.status !== 'Disponível na Base'
+                        );
+                        if (!remainingActive) {
+                            occ.stage = 'ENCERRADA';
+                            occ.closedAt = Date.now();
+                        }
+                        occ.updatedAt = Date.now();
+                        if (!occ.responseSeconds) {
+                            occ.responseSeconds = Math.max(180, Math.floor((Date.now() - Number(occ.createdAt)) / 1000));
+                        }
+                    }
+                    playTone('confirm');
+                    showToast('Viatura na Base (QTA)', `${veh.name} liberada para novos chamados.`, 'green');
                 }
-                playTone('confirm');
-                showToast('Viatura na Base (QTA)', `${veh.name} liberada para novos chamados.`, 'green');
-            }
 
-            saveAllState();
-            renderAll();
+                saveAllState();
+                renderAll();
 
-            const actor = `${currentOperator.name} (${currentOperator.registro})`;
-            await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
-            if (occ) {
-                await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: occ });
+                const actor = `${currentOperator.name} (${currentOperator.registro})`;
+                await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
+                if (occ) {
+                    await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: occ });
+                }
+            } finally {
+                busyVehicles.delete(vehicleId);
+                renderRadioAndFleet();
             }
         }
 
         /* =====================================================================
-7. GESTÃO ADM: STAFF & BASES WITH AUTO CNES
+7. GESTÃO ADM: STAFF, BASES, MUNICÍPIOS, CID-10 & UNIDADES DE DESTINO
         ===================================================================== */
         function switchAdmSubtab(subtab) {
-            const isStaff = subtab === 'staff';
-            document.getElementById('adm-staff-panel').classList.toggle('hidden', !isStaff);
-            document.getElementById('adm-bases-panel').classList.toggle('hidden', isStaff);
-
-            const staffBtn = document.getElementById('subtab-staff-btn');
-            const basesBtn = document.getElementById('subtab-bases-btn');
-
-            if (isStaff) {
-                staffBtn.className = 'px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold transition flex items-center gap-2';
-                basesBtn.className = 'px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2';
-            } else {
-                basesBtn.className = 'px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold transition flex items-center gap-2';
-                staffBtn.className = 'px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2';
-                if (!document.getElementById('base-edit-id').value) {
-                    document.getElementById('base-cnes').value = generateUniqueCnes();
+            const panels = ['staff', 'bases', 'municipalities', 'cids', 'destinations'];
+            panels.forEach(p => {
+                const panelEl = document.getElementById(`adm-${p}-panel`);
+                const btnEl = document.getElementById(`subtab-${p}-btn`);
+                if (panelEl) panelEl.classList.toggle('hidden', p !== subtab);
+                if (btnEl) {
+                    if (p === subtab) {
+                        btnEl.className = 'adm-subtab-btn px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold transition flex items-center gap-2';
+                    } else {
+                        btnEl.className = 'adm-subtab-btn px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition flex items-center gap-2';
+                    }
                 }
+            });
+
+            if (subtab === 'bases' && !document.getElementById('base-edit-id').value) {
+                document.getElementById('base-cnes').value = generateUniqueCnes();
             }
         }
 
@@ -2141,6 +2459,15 @@
             const viatura = document.getElementById('base-viatura').value.trim();
             const active = document.getElementById('base-ativa').value === 'true';
 
+            if (municipio && !municipalities.some(m => m.name.toLowerCase() === municipio.toLowerCase())) {
+                municipalities.push({
+                    id: 'mun-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+                    name: municipio,
+                    code: '',
+                    active: true
+                });
+            }
+
             let savedItem = null;
             if (editId) {
                 const target = fleet.find(b => b.id === editId);
@@ -2221,6 +2548,167 @@
             await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: b });
         }
 
+        /* ---------------- MUNICÍPIOS ---------------- */
+        async function handleSaveMunicipality(e) {
+            e.preventDefault();
+            const name = document.getElementById('mun-name').value.trim();
+            const code = document.getElementById('mun-code').value.trim();
+            if (!name) return;
+
+            const exists = municipalities.find(m => m.name.toLowerCase() === name.toLowerCase());
+            const item = exists
+                ? Object.assign(exists, { code: code || exists.code, active: true })
+                : { id: 'mun-' + Date.now(), name, code, active: true };
+
+            if (!exists) municipalities.push(item);
+            saveAllState();
+            document.getElementById('form-municipality').reset();
+            playTone('confirm');
+            showToast('Município Salvo', `${name} disponível no TARM.`, 'green');
+            renderAll();
+
+            const actor = currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM';
+            await postToServer({ action: 'SAVE_MUNICIPALITY', actor, municipalityItem: item });
+        }
+
+        async function handleBulkMunicipalities() {
+            const raw = document.getElementById('bulk-municipalities-text').value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return;
+
+            const added = [];
+            lines.forEach((line, idx) => {
+                const parts = line.split(/[;|]/).map(p => p.trim());
+                const name = parts[0];
+                const code = parts[1] || '';
+                if (!name) return;
+                if (!municipalities.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+                    const item = { id: `mun-${Date.now()}-${idx}`, name, code, active: true };
+                    municipalities.push(item);
+                    added.push(item);
+                }
+            });
+
+            saveAllState();
+            document.getElementById('bulk-municipalities-text').value = '';
+            playTone('confirm');
+            showToast('Importação Concluída', `${added.length} novo(s) município(s) adicionado(s).`, 'green');
+            renderAll();
+
+            if (added.length > 0) {
+                const actor = currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM';
+                await postToServer({ action: 'BULK_MUNICIPALITIES', actor, items: added });
+            }
+        }
+
+        /* ---------------- CID-10 ---------------- */
+        async function handleSaveCid(e) {
+            e.preventDefault();
+            const code = document.getElementById('cid-code').value.trim().toUpperCase();
+            const description = document.getElementById('cid-desc').value.trim();
+            if (!code && !description) return;
+
+            const item = { id: 'cid-' + Date.now(), code, description, active: true };
+            cids.push(item);
+            saveAllState();
+            document.getElementById('form-cid').reset();
+            playTone('confirm');
+            showToast('CID-10 Cadastrado', `${code} - ${description}`, 'green');
+            renderAll();
+
+            const actor = currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM';
+            await postToServer({ action: 'SAVE_CID', actor, cidItem: item });
+        }
+
+        async function handleBulkCids() {
+            const raw = document.getElementById('bulk-cid-text').value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return;
+
+            const added = [];
+            lines.forEach((line, idx) => {
+                let code = '';
+                let description = '';
+                if (line.includes(';') || line.includes('|')) {
+                    const parts = line.split(/[;|]/).map(p => p.trim());
+                    code = (parts[0] || '').toUpperCase();
+                    description = parts.slice(1).join(' - ').trim();
+                } else if (line.includes(' - ')) {
+                    const parts = line.split(' - ');
+                    code = (parts[0] || '').trim().toUpperCase();
+                    description = parts.slice(1).join(' - ').trim();
+                } else {
+                    description = line;
+                }
+                if (code || description) {
+                    const item = { id: `cid-${Date.now()}-${idx}`, code, description, active: true };
+                    cids.push(item);
+                    added.push(item);
+                }
+            });
+
+            saveAllState();
+            document.getElementById('bulk-cid-text').value = '';
+            playTone('confirm');
+            showToast('CID-10 Importados', `${added.length} registro(s) adicionado(s).`, 'green');
+            renderAll();
+
+            if (added.length > 0) {
+                const actor = currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM';
+                await postToServer({ action: 'BULK_CID', actor, items: added });
+            }
+        }
+
+        /* ---------------- UNIDADES DE DESTINO ---------------- */
+        async function handleSaveDestination(e) {
+            e.preventDefault();
+            const name = document.getElementById('dest-name').value.trim();
+            const municipality = document.getElementById('dest-muni').value.trim();
+            const type = document.getElementById('dest-type').value.trim() || 'Unidade de Saúde';
+            if (!name) return;
+
+            const item = { id: 'dest-' + Date.now(), name, municipality, type, active: true };
+            destinations.push(item);
+            saveAllState();
+            document.getElementById('form-destination').reset();
+            document.getElementById('dest-type').value = 'Hospital / Unidade PB';
+            playTone('confirm');
+            showToast('Unidade Salva', `${name} disponível na tela do Médico.`, 'green');
+            renderAll();
+
+            const actor = currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM';
+            await postToServer({ action: 'SAVE_DESTINATION', actor, destinationItem: item });
+        }
+
+        async function handleBulkDestinations() {
+            const raw = document.getElementById('bulk-dest-text').value || '';
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) return;
+
+            const added = [];
+            lines.forEach((line, idx) => {
+                const parts = line.split(/[;|]/).map(p => p.trim());
+                const name = parts[0];
+                const municipality = parts[1] || '';
+                const type = parts[2] || 'Unidade de Saúde';
+                if (!name) return;
+                const item = { id: `dest-${Date.now()}-${idx}`, name, municipality, type, active: true };
+                destinations.push(item);
+                added.push(item);
+            });
+
+            saveAllState();
+            document.getElementById('bulk-dest-text').value = '';
+            playTone('confirm');
+            showToast('Unidades Importadas', `${added.length} unidade(s) adicionada(s).`, 'green');
+            renderAll();
+
+            if (added.length > 0) {
+                const actor = currentOperator ? `${currentOperator.name} (${currentOperator.registro})` : 'ADM';
+                await postToServer({ action: 'BULK_DESTINATIONS', actor, items: added });
+            }
+        }
+
         function openConfirmClearModal() {
             openConfirmModal(
                 'Limpar Todas as Ocorrências',
@@ -2263,7 +2751,7 @@
         }
 
         function getAllMunicipalities() {
-            const set = new Set(BASE_MUNICIPALITIES);
+            const set = new Set(municipalities.filter(m => m.active !== false).map(m => m.name));
             fleet.forEach(b => {
                 if (b.municipio) set.add(b.municipio);
             });
@@ -2277,6 +2765,34 @@
             const muns = getAllMunicipalities();
             select.innerHTML = muns.map(m => `<option value="${m}">${m}</option>`).join('');
             if (prev && muns.includes(prev)) select.value = prev;
+        }
+
+        function renderMedicalSelects() {
+            const cidSelect = document.getElementById('med-cid');
+            if (cidSelect) {
+                const prevCid = cidSelect.value;
+                const activeCids = cids.filter(c => c.active !== false);
+                cidSelect.innerHTML = activeCids.map(c => {
+                    const label = c.code && c.description ? `${c.code} - ${c.description}` : (c.description || c.code);
+                    return `<option value="${label}">${label}</option>`;
+                }).join('');
+                if (prevCid && Array.from(cidSelect.options).some(o => o.value === prevCid)) {
+                    cidSelect.value = prevCid;
+                }
+            }
+
+            const destSelect = document.getElementById('med-destino');
+            if (destSelect) {
+                const prevDest = destSelect.value;
+                const activeDests = destinations.filter(d => d.active !== false);
+                destSelect.innerHTML = activeDests.map(d => {
+                    const label = d.municipality ? `${d.name} (${d.municipality})` : d.name;
+                    return `<option value="${label}">${label}</option>`;
+                }).join('');
+                if (prevDest && Array.from(destSelect.options).some(o => o.value === prevDest)) {
+                    destSelect.value = prevDest;
+                }
+            }
         }
 
         function renderTopStats() {
@@ -2378,8 +2894,13 @@
                 `;
             } else {
                 occContainer.innerHTML = activeOccs.map(occ => {
-                    const veh = fleet.find(v => v.id === occ.viaturaId);
+                    const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
+                    const assignedNames = vIds.map(id => {
+                        const found = fleet.find(v => v.id === id);
+                        return found ? found.name : id;
+                    });
                     const isCritical = occ.risco === 'Vermelho';
+
                     return `
                         <div class="bg-slate-50 dark:bg-slate-950 border ${isCritical ? 'border-red-500 critical-pulse' : 'border-slate-200 dark:border-slate-800'} rounded-xl p-4 flex flex-col justify-between">
                             <div>
@@ -2395,18 +2916,19 @@
 
                             <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800">
                                 ${occ.stage === 'AGUARDANDO_DESPACHO' ? `
-                                    <button type="button" onclick="openDispatchModal('${occ.id}')" class="w-full py-2 px-3 rounded-lg bg-samu-orange hover:bg-orange-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow">
+                                    <button type="button" onclick="openDispatchModal('${occ.id}', false)" class="w-full py-2 px-3 rounded-lg bg-samu-orange hover:bg-orange-500 text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow">
                                         <i class="fa-solid fa-truck-fast"></i>
-                                        <span>Despachar Viatura (QTI)</span>
+                                        <span>Despachar Viatura(s) (QTI)</span>
                                     </button>
                                 ` : `
-                                    <div class="flex items-center justify-between gap-2">
+                                    <div class="space-y-2">
                                         <div class="text-[11px]">
-                                            <span class="text-slate-500 dark:text-slate-400 block">Viatura Alocada:</span>
-                                            <strong class="text-emerald-600 dark:text-emerald-400">${veh ? veh.name : occ.viaturaId}</strong>
+                                            <span class="text-slate-500 dark:text-slate-400 block">Viatura(s) Alocada(s):</span>
+                                            <strong class="text-emerald-600 dark:text-emerald-400">${assignedNames.join(' • ') || occ.viaturaId}</strong>
                                         </div>
-                                        <button type="button" onclick="advanceVehicleMission('${occ.viaturaId}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition">
-                                            Avançar Etapa <i class="fa-solid fa-forward-step ml-1"></i>
+                                        <button type="button" onclick="openDispatchModal('${occ.id}', true)" class="w-full py-1.5 px-3 rounded-lg bg-amber-100 dark:bg-amber-950/60 hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300 dark:border-amber-700/60 text-amber-900 dark:text-amber-300 text-[11px] font-bold transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-plus-circle"></i>
+                                            <span>Solicitar Apoio / Enviar Outra VTR</span>
                                         </button>
                                     </div>
                                 `}
@@ -2431,6 +2953,8 @@
                 const st = statusStyles[v.status] || statusStyles['Disponível na Base'];
                 const isAdvanced = v.type === 'USA' || v.type === 'EUA';
                 const badgeColor = isAdvanced ? 'bg-red-600 text-white' : (v.type === 'MOTOLANCIA' ? 'bg-blue-600 text-white' : 'bg-amber-600 text-white');
+                const isBusy = busyVehicles.has(v.id);
+
                 return `
                     <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 flex flex-col justify-between">
                         <div>
@@ -2446,7 +2970,7 @@
                         <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 space-y-2.5">
                             <div class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-semibold ${st.badge}">
                                 <span class="w-2 h-2 rounded-full ${st.dot}"></span>
-                                <span class="truncate">${v.status}</span>
+                                <span class="truncate">${isBusy ? 'Atualizando...' : v.status}</span>
                             </div>
 
                             ${v.currentOccId ? `
@@ -2457,9 +2981,9 @@
                             ` : ''}
 
                             ${st.btn ? `
-                                <button type="button" onclick="advanceVehicleMission('${v.id}')" class="w-full py-2 px-3 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-rotate text-samu-orange"></i>
-                                    <span>${st.btn}</span>
+                                <button type="button" ${isBusy ? 'disabled' : ''} onclick="advanceVehicleMission('${v.id}')" class="w-full py-2 px-3 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 disabled:opacity-50 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid ${isBusy ? 'fa-spinner fa-spin' : 'fa-rotate'} text-samu-orange"></i>
+                                    <span>${isBusy ? 'Gravando...' : st.btn}</span>
                                 </button>
                             ` : `
                                 <div class="py-1.5 text-center text-[11px] text-slate-400 font-medium">
@@ -2532,6 +3056,47 @@
             }).join('');
         }
 
+        function renderMunicipalitiesManagement() {
+            const list = document.getElementById('municipalities-list');
+            const muns = getAllMunicipalities();
+            document.getElementById('municipalities-count-badge').textContent = `${muns.length}`;
+            list.innerHTML = muns.map(m => {
+                const found = municipalities.find(item => item.name === m);
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-900 dark:text-white">${m}</span>
+                        <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${found && found.code ? 'IBGE ' + found.code : 'Regional'}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCidsManagement() {
+            const list = document.getElementById('cids-list');
+            document.getElementById('cids-count-badge').textContent = `${cids.length}`;
+            list.innerHTML = cids.map(c => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span class="font-mono font-bold text-samu-orange mr-2">${c.code || 'CID'}</span>
+                        <span class="text-slate-800 dark:text-slate-200">${c.description}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDestinationsManagement() {
+            const list = document.getElementById('destinations-list');
+            document.getElementById('destinations-count-badge').textContent = `${destinations.length}`;
+            list.innerHTML = destinations.map(d => `
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <div class="font-bold text-slate-900 dark:text-white">${d.name}</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">${d.municipality || 'Paraíba'} • ${d.type || 'Unidade de Saúde'}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function renderIndicators() {
             const total = occurrences.length;
             const vehicleDispatches = occurrences.filter(o => o.decisao && o.decisao.includes('Envio')).length;
@@ -2597,7 +3162,14 @@
             }
 
             tbody.innerHTML = occurrences.map(o => {
-                const veh = fleet.find(v => v.id === o.viaturaId);
+                const vIds = Array.isArray(o.viaturaIds) && o.viaturaIds.length > 0 ? o.viaturaIds : (o.viaturaId ? [o.viaturaId] : []);
+                const vtrSummary = vIds.length > 0
+                    ? vIds.map(id => {
+                        const found = fleet.find(v => v.id === id);
+                        return found ? `${found.name} (${found.base})` : id;
+                    }).join(' / ')
+                    : (o.decisao || '---');
+
                 const stageMap = {
                     AGUARDANDO_MEDICO: '<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-semibold">Fila Regulação</span>',
                     AGUARDANDO_DESPACHO: '<span class="px-2 py-0.5 rounded bg-orange-100 dark:bg-orange-950 text-orange-800 dark:text-orange-300 font-semibold">Aguard. Viatura</span>',
@@ -2618,7 +3190,7 @@
                             ${o.risco ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getRiskBadge(o.risco)}">${o.risco}</span>` : '<span class="text-slate-400">---</span>'}
                         </td>
                         <td class="py-2.5 px-3 font-mono text-[11px] text-slate-700 dark:text-slate-300">${o.cid || '---'}</td>
-                        <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">${veh ? `${veh.name} (${veh.base})` : (o.decisao || '---')}</td>
+                        <td class="py-2.5 px-3 text-slate-700 dark:text-slate-300">${vtrSummary}</td>
                         <td class="py-2.5 px-3 text-[10px] text-slate-500 dark:text-slate-400 space-y-0.5">
                             <div>TARM: ${o.tarmOperator || '---'}</div>
                             ${o.medicoOperator ? `<div>Méd: ${o.medicoOperator}</div>` : ''}
@@ -2632,12 +3204,16 @@
 
         function renderAll() {
             renderMunicipalitySelect();
+            renderMedicalSelects();
             renderTopStats();
             renderTarmQueue();
             renderMedicoQueue();
             renderRadioAndFleet();
             renderStaffTable();
             renderBasesManagement();
+            renderMunicipalitiesManagement();
+            renderCidsManagement();
+            renderDestinationsManagement();
             renderIndicators();
         }
 
@@ -2660,7 +3236,11 @@
                     ativa: b.active
                 })),
                 ocorrencias: occurrences.map(o => {
-                    const veh = fleet.find(v => v.id === o.viaturaId);
+                    const vIds = Array.isArray(o.viaturaIds) && o.viaturaIds.length > 0 ? o.viaturaIds : (o.viaturaId ? [o.viaturaId] : []);
+                    const vtrNames = vIds.map(id => {
+                        const found = fleet.find(v => v.id === id);
+                        return found ? found.name : id;
+                    }).join(' / ');
                     return {
                         protocolo: o.id,
                         data_hora_chamado: new Date(Number(o.createdAt)).toISOString(),
@@ -2672,8 +3252,7 @@
                         classificacao_risco: o.risco || 'Pendente',
                         cid10: o.cid || 'Pendente',
                         decisao_medica: o.decisao || 'Pendente',
-                        viatura: veh ? veh.name : 'N/A',
-                        base_origem: veh ? veh.base : 'N/A',
+                        viatura: vtrNames || 'N/A',
                         destino: o.destino || 'N/A',
                         tarm_responsavel: o.tarmOperator || 'N/A',
                         medico_regulador: o.medicoOperator || 'N/A',
@@ -2693,7 +3272,7 @@
                 mimeType = 'application/json';
                 filename = `BPA_Central_Regulacao_Samu_Regional_Sousa_PB_${Date.now()}.json`;
             } else {
-                const headers = ['Central', 'CNES', 'Protocolo', 'DataHora', 'Municipio', 'Paciente', 'Idade', 'Sexo', 'Motivo', 'Risco', 'CID10', 'Decisao', 'Viatura', 'BaseOrigem', 'Destino', 'TARM', 'MedicoRegulador', 'RadioOperador', 'TempoRespostaSeg', 'Status'];
+                const headers = ['Central', 'CNES', 'Protocolo', 'DataHora', 'Municipio', 'Paciente', 'Idade', 'Sexo', 'Motivo', 'Risco', 'CID10', 'Decisao', 'Viatura', 'Destino', 'TARM', 'MedicoRegulador', 'RadioOperador', 'TempoRespostaSeg', 'Status'];
                 const rows = payload.ocorrencias.map(r => [
                     '"Central de Regulação Samu Regional Sousa-PB"',
                     '3783618',
@@ -2708,7 +3287,6 @@
                     `"${r.cid10}"`,
                     `"${r.decisao_medica}"`,
                     `"${r.viatura}"`,
-                    `"${r.base_origem}"`,
                     `"${r.destino}"`,
                     `"${r.tarm_responsavel}"`,
                     `"${r.medico_regulador}"`,
@@ -2741,9 +3319,7 @@
         function registerPwaServiceWorker() {
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                    navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`).catch(() => {
-                        // Ignora falhas de registro em ambientes locais não servidos por HTTPS/GitHub Pages
-                    });
+                    navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`).catch(() => {});
                 });
             }
         }
@@ -2766,7 +3342,7 @@
 
             await syncFromServer(false);
             setInterval(() => {
-                if (!document.hidden) {
+                if (!document.hidden && pendingMutationCount === 0) {
                     syncFromServer(false);
                 }
             }, 10000);
