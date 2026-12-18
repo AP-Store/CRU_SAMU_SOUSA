@@ -3,520 +3,550 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0F172A">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Central de Regulação Samu Regional Sousa-PB | e-SUS SAMU 192 (CNES 3783618)</title>
-
-    <link rel="manifest" href="/CRU_SAMU_SOUSA/manifest.json">
-    <link rel="apple-touch-icon" href="/CRU_SAMU_SOUSA/icon-samu.png">
+    <meta name="theme-color" content="#ea580c">
+    <meta name="description" content="Central de Regulação das Urgências - SAMU 192 Regional Sousa-PB">
+    <title>Central de Regulação SAMU 192 • Sousa-PB</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
-                    colors: { samu: { red: '#D9232E', orange: '#F37021', navy: '#0F172A', slate: '#1E293B', border: '#334155' } }
+                    colors: {
+                        samu: {
+                            orange: '#ea580c',
+                            dark: '#0f172a',
+                            navy: '#1e293b'
+                        }
+                    }
                 }
             }
         };
     </script>
-
     <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.5); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.8); }
-        @keyframes pulse-border {
-            0%, 100% { border-color: rgba(239, 68, 68, 0.9); box-shadow: 0 0 12px rgba(239, 68, 68, 0.25); }
-            50% { border-color: rgba(239, 68, 68, 0.35); box-shadow: 0 0 3px rgba(239, 68, 68, 0.06); }
+        @keyframes pulseCritical {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
         }
-        .critical-pulse { animation: pulse-border 2s infinite; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        .samu-badge-192 { display: inline-flex; flex-direction: column; line-height: 0.92; font-weight: 900; letter-spacing: -0.03em; user-select: none; }
-        .samu-badge-192 .word-samu { color: #F37021; font-size: 1.55rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-        .samu-badge-192 .word-192 { color: #E11D48; font-size: 2.15rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
-
-        .ops-uppercase,
-        .ops-uppercase input:not([type="password"]):not([type="email"]):not([type="url"]),
-        .ops-uppercase textarea,
-        .ops-uppercase select {
-            text-transform: uppercase;
+        .critical-pulse { animation: pulseCritical 2s infinite; }
+        .medico-readonly-lock { opacity: 0.65; pointer-events: none; user-select: none; }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #fff !important; color: #000 !important; }
         }
     </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-samu-orange selection:text-white transition-colors duration-200">
-
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-samu-orange selection:text-white">
     <template id="samu-emblem-template">
-        <svg class="samu-emblem-svg shrink-0" width="96" height="96" viewBox="0 0 240 240" aria-label="Brasão SAMU 192">
-            <circle cx="120" cy="120" r="114" fill="#ffffff" stroke="#f59e0b" stroke-width="6" />
-            <circle cx="120" cy="120" r="84" fill="none" stroke="#f59e0b" stroke-width="2.5" />
-            <defs>
-                <path id="topArcPath" d="M 24,120 A 96,96 0 1,1 216,120" />
-                <path id="bottomArcPath" d="M 212,126 A 92,92 0 0,1 28,126" />
-            </defs>
-            <text fill="#ea580c" font-size="13.2" font-weight="800" letter-spacing="2.2"><textPath href="#topArcPath" startOffset="50%" text-anchor="middle">SERVIÇO DE ATENDIMENTO MÓVEL DE URGÊNCIA</textPath></text>
-            <text fill="#ea580c" font-size="13.5" font-weight="800" letter-spacing="3.5"><textPath href="#bottomArcPath" startOffset="50%" text-anchor="middle">SISTEMA ÚNICO DE SAÚDE</textPath></text>
-            <g fill="#dc2626" transform="translate(120,120)">
-                <rect x="-13" y="-62" width="26" height="124" rx="5" />
-                <rect x="-13" y="-62" width="26" height="124" rx="5" transform="rotate(60)" />
-                <rect x="-13" y="-62" width="26" height="124" rx="5" transform="rotate(120)" />
-            </g>
-            <g fill="#ffffff" stroke="#dc2626" stroke-width="2">
-                <path d="M 116.5,82 L 123.5,82 L 125,154 L 115,154 Z" />
-                <path d="M 120,73 L 127,85 L 113,85 Z" />
-                <path d="M 113,98 C 132,96 132,110 112,114 C 106,115 107,125 125,127 C 133,128 131,138 112,141 C 107,142 110,149 121,150" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" />
-                <path d="M 113,98 C 132,96 132,110 112,114 C 106,115 107,125 125,127 C 133,128 131,138 112,141 C 107,142 110,149 121,150" fill="none" stroke="#dc2626" stroke-width="2.3" stroke-linecap="round" />
-            </g>
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="#0f172a" stroke="#ea580c" stroke-width="3"/>
+            <rect x="27" y="14" width="10" height="36" rx="2" fill="#ea580c"/>
+            <rect x="14" y="27" width="36" height="10" rx="2" fill="#ea580c"/>
+            <circle cx="32" cy="32" r="5" fill="#ffffff"/>
         </svg>
     </template>
 
-    <!-- LOGIN SCREEN -->
-    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-100 dark:bg-slate-950 flex flex-col justify-between overflow-y-auto transition-colors duration-200">
-        <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-            <button type="button" onclick="handleInstallPwaClick()" class="btn-install-app px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5"><i class="fa-solid fa-download"></i><span>Instalar APP</span></button>
-            <div class="flex items-center justify-center gap-2.5"><span data-emblem-slot="login-top" data-size="28"></span><span class="text-xs sm:text-sm font-extrabold tracking-widest uppercase text-slate-900 dark:text-white">SAMU REGIONAL SOUSA</span></div>
-            <button type="button" onclick="toggleThemeMode()" class="theme-toggle-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5"><i class="fa-solid fa-moon theme-icon"></i><span class="theme-label">Modo Noturno</span></button>
-        </div>
-        <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
-            <div class="max-w-4xl w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
-                <div class="grid grid-cols-1 lg:grid-cols-12">
-                    <div class="lg:col-span-5 bg-gradient-to-br from-[#0d263d] via-[#091c2e] to-[#06121e] text-white p-6 sm:p-8 flex flex-col items-center justify-center text-center">
-                        <div class="flex items-center justify-center gap-3.5 mb-5"><span data-emblem-slot="login-card" data-size="104"></span><div class="samu-badge-192 text-left"><span class="word-samu">SAMU</span><span class="word-192">192</span></div></div>
-                        <h1 class="text-2xl font-black tracking-wide">SAMU</h1>
-                        <p class="text-sm font-semibold text-slate-200 mt-1">Central de Regulação Regional</p>
-                        <p class="text-base font-extrabold tracking-wider text-white mt-0.5">SOUSA-PB</p>
-                        <div class="w-36 h-px bg-white/25 my-4"></div>
-                        <p class="text-xs text-slate-300 font-medium">Sistema de Registro de Ocorrências</p>
-                        <span class="mt-3 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-white/10 text-amber-300 border border-white/15">e-SUS SAMU • DATASUS</span>
-                    </div>
-                    <div class="lg:col-span-7 p-6 sm:p-9 flex flex-col justify-center">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">ACESSO RESTRITO</span>
-                            <span id="login-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Conectando...</span></span>
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">Bem-vindo</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 mb-5">Informe suas credenciais para acessar o sistema.</p>
-                        <div id="login-error-box" class="hidden mb-4 p-3 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 text-xs font-semibold"></div>
-                        <form id="form-login" onsubmit="handleRealLogin(event)" class="space-y-4">
-                            <div><label for="login-username" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Usuário</label><input type="text" id="login-username" required autocomplete="username" placeholder="Digite seu usuário" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-samu-red rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition"></div>
-                            <div><label for="login-password" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Senha</label><div class="relative flex items-center"><input type="password" id="login-password" required autocomplete="current-password" placeholder="Digite sua senha" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 focus:border-samu-red rounded-xl pl-3.5 pr-20 py-2.5 text-sm text-slate-900 dark:text-white outline-none transition"><button type="button" onclick="toggleLoginPasswordVisibility()" id="btn-toggle-login-pass" class="absolute right-1.5 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition">Mostrar</button></div></div>
-                            <button type="submit" id="btn-login-submit" class="w-full py-3 px-5 rounded-xl bg-[#c81e1e] hover:bg-[#a61616] text-white font-bold text-sm shadow-lg shadow-red-900/20 transition flex items-center justify-center gap-2"><i class="fa-solid fa-right-to-bracket"></i><span>Entrar no sistema</span></button>
-                        </form>
-                    </div>
-                </div>
-                <div class="border-t-[3px] border-[#c81e1e] bg-slate-50 dark:bg-slate-950/90 px-5 py-4 text-center space-y-1">
-                    <p class="text-xs font-extrabold tracking-wide text-slate-800 dark:text-slate-200">V1.0.0 | TELA DE LOGIN</p>
-                    <p class="text-xs font-bold text-samu-orange">AP Store - Desenvolvimento de Sistemas</p>
-                    <p class="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300">(83) 9 8639-4999</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">Central de Regulação Samu Regional Sousa-PB • Padrão e-SUS SAMU 192 / DATASUS</p>
-                </div>
-            </div>
-        </div>
-        <div class="h-2"></div>
-    </div>
+    <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-    <!-- TOP COMMAND BAR -->
-    <header id="main-header" class="hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 shadow-md transition-colors duration-200">
-        <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <span data-emblem-slot="app-header" data-size="48"></span>
+    <!-- TELA DE LOGIN -->
+    <section id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+        <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-2xl p-7 shadow-2xl space-y-6">
+            <div class="flex flex-col items-center text-center space-y-3">
+                <div data-emblem-slot data-size="72"></div>
                 <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">Central de Regulação Samu Regional Sousa-PB</h1>
-                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">e-SUS SAMU • DATASUS</span>
-                    </div>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-x-2">
-                        <span class="font-mono text-amber-600 dark:text-amber-400 font-bold">CNES: 3783618</span><span>•</span><span>10ª Região de Saúde - PB</span><span class="hidden sm:inline">•</span><span id="header-active-bases-count" class="hidden sm:inline text-emerald-600 dark:text-emerald-400 font-semibold">0 Bases Ativas</span>
-                    </p>
+                    <p class="text-[11px] font-extrabold uppercase tracking-widest text-samu-orange">Sistema Operacional 192</p>
+                    <h1 class="text-xl font-black text-white">Central de Regulação • Sousa-PB</h1>
+                    <p class="text-xs text-slate-400">R. Cônego José Viana, 34 – Estação, Sousa – PB</p>
+                </div>
+                <div id="login-sync-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950 border border-slate-800 text-[11px] text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span>Aguardando conexão...</span>
                 </div>
             </div>
-            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-                <button type="button" onclick="handleInstallPwaClick()" class="btn-install-app px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition flex items-center gap-1.5"><i class="fa-solid fa-download"></i><span>Instalar APP</span></button>
-                <button type="button" onclick="syncFromServer(true)" id="btn-sync-now" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition flex items-center gap-2"><span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span id="sync-status-label" class="hidden lg:inline font-mono text-[11px]">Sincronizando...</span><i id="sync-spin-icon" class="fa-solid fa-arrows-rotate text-xs"></i></button>
-                <div id="operator-badge" class="flex items-center gap-2.5 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl">
-                    <div class="w-8 h-8 rounded-lg bg-samu-orange/20 border border-samu-orange/40 flex items-center justify-center text-samu-orange text-xs font-bold"><i class="fa-solid fa-user-shield"></i></div>
-                    <div class="text-left">
-                        <div class="flex items-center gap-1.5"><span id="operator-role-tag" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase bg-samu-orange text-white">ADM</span><span id="operator-name-display" class="text-xs font-bold text-slate-900 dark:text-white truncate max-w-[130px] sm:max-w-[180px]">Operador</span></div>
-                        <p id="operator-reg-display" class="text-[10px] font-mono text-slate-500 dark:text-slate-400">REG-0000</p>
+
+            <div id="login-error-box" class="hidden p-3 rounded-xl bg-red-950/70 border border-red-700 text-xs text-red-200 font-semibold"></div>
+
+            <form id="form-login" onsubmit="handleRealLogin(event)" class="space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-bold text-slate-300 mb-1">Usuário</label>
+                    <input type="text" id="login-username" required autocomplete="username" placeholder="Ex: admin" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none focus:border-samu-orange">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold text-slate-300 mb-1">Senha</label>
+                    <div class="relative">
+                        <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 pr-20 text-sm text-white outline-none focus:border-samu-orange">
+                        <button type="button" id="btn-toggle-login-pass" onclick="toggleLoginPasswordVisibility()" class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300 hover:bg-slate-700">Mostrar</button>
                     </div>
                 </div>
-                <button type="button" onclick="toggleThemeMode()" class="theme-toggle-btn p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold"><i class="fa-solid fa-moon theme-icon"></i><span class="hidden xl:inline theme-label">Modo Noturno</span></button>
-                <button type="button" id="btn-toggle-audio" onclick="toggleAudio()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold"><i id="audio-icon" class="fa-solid fa-volume-high text-emerald-600 dark:text-emerald-400"></i><span class="hidden xl:inline" id="audio-label">Som: ON</span></button>
-                <div class="hidden sm:block text-right bg-slate-100 dark:bg-slate-950 px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-800"><div id="live-clock" class="font-mono text-sm font-bold text-slate-900 dark:text-white tracking-wider">00:00:00</div><div id="live-date" class="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-wider">---</div></div>
-                <button type="button" onclick="logoutOperator()" class="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 hover:bg-red-600 text-red-700 dark:text-red-300 hover:text-white border border-red-200 dark:border-red-800/60 transition text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden md:inline">Sair</span></button>
+                <button type="submit" class="w-full py-3 rounded-xl bg-samu-orange hover:bg-orange-500 text-white text-sm font-extrabold shadow-lg transition">Entrar no Sistema</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- CABEÇALHO PRINCIPAL -->
+    <header id="main-header" class="hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div data-emblem-slot data-size="44"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-black tracking-wide text-white">SAMU 192 • SOUSA-PB</span>
+                        <span id="header-active-bases-count" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">0 Bases Ativas</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                        <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                        <span id="sync-status-label">Offline</span>
+                        <button type="button" onclick="syncFromServer(true)" class="ml-1 text-samu-orange hover:underline inline-flex items-center gap-1"><i id="sync-spin-icon" class="fa-solid fa-rotate text-[10px]"></i>Atualizar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <div class="hidden sm:flex flex-col items-end mr-1">
+                    <span id="live-clock" class="font-mono font-bold text-white">00:00:00</span>
+                    <span id="live-date" class="text-[10px] text-slate-400">---</span>
+                </div>
+                <span id="operator-role-tag" class="px-2.5 py-1 rounded-lg bg-samu-orange/20 text-samu-orange border border-samu-orange/40 font-extrabold text-[11px]">---</span>
+                <div class="hidden md:flex flex-col text-right leading-tight mr-1">
+                    <span id="operator-name-display" class="font-bold text-white text-xs">---</span>
+                    <span id="operator-reg-display" class="text-[10px] font-mono text-slate-400">---</span>
+                </div>
+                <button type="button" onclick="toggleAudio()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold"><i class="fa-solid fa-volume-high mr-1"></i><span id="audio-label">Som: ON</span></button>
+                <button type="button" onclick="toggleThemeMode()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" title="Alternar Tema"><i class="fa-solid fa-circle-half-stroke"></i></button>
+                <button type="button" onclick="handleInstallPwaClick()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold"><i class="fa-solid fa-download mr-1"></i>App</button>
+                <button type="button" onclick="logoutOperator()" class="px-3 py-1.5 rounded-lg bg-red-600/90 hover:bg-red-500 text-white font-bold"><i class="fa-solid fa-right-from-bracket mr-1"></i>Sair</button>
             </div>
         </div>
-        <nav class="bg-slate-50 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800/80 px-4">
-            <div class="max-w-[1600px] mx-auto flex overflow-x-auto no-scrollbar gap-1.5 py-1.5">
-                <button type="button" onclick="switchTab('tarm')" id="tab-tarm" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-headset"></i><span>1. TARM (Atendimento 192)</span></button>
-                <button type="button" onclick="switchTab('medico')" id="tab-medico" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-user-doctor"></i><span>2. Médico Regulador</span><span id="badge-medico" class="ml-1 px-2 py-0.5 text-[11px] font-mono rounded-full bg-red-600 text-white font-bold">0</span></button>
-                <button type="button" onclick="switchTab('radio')" id="tab-radio" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-walkie-talkie"></i><span>3. Rádio Operador & Frota</span><span id="badge-radio" class="ml-1 px-2 py-0.5 text-[11px] font-mono rounded-full bg-amber-600 text-white font-bold">0</span></button>
-                <button type="button" onclick="switchTab('indicadores')" id="tab-indicadores" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-chart-pie"></i><span>4. Indicadores BPA / DATASUS</span></button>
-                <button type="button" onclick="switchTab('adm')" id="tab-adm" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-user-gear"></i><span>5. Gestão ADM</span></button>
-            </div>
+
+        <nav class="max-w-7xl mx-auto px-4 pb-2.5 flex flex-wrap gap-1.5">
+            <button type="button" id="tab-tarm" onclick="switchTab('tarm')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">1. TARM (Atendimento)</button>
+            <button type="button" id="tab-medico" onclick="switchTab('medico')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">2. Regulação Médica <span id="badge-medico" class="px-1.5 py-0.5 rounded-full bg-slate-950/70 text-[10px] font-mono">0</span></button>
+            <button type="button" id="tab-radio" onclick="switchTab('radio')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">3. Rádio Operador & Frota <span id="badge-radio" class="px-1.5 py-0.5 rounded-full bg-slate-950/70 text-[10px] font-mono">0</span></button>
+            <button type="button" id="tab-indicadores" onclick="switchTab('indicadores')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">4. Indicadores & BPA</button>
+            <button type="button" id="tab-adm" onclick="switchTab('adm')" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold transition">5. Administração</button>
         </nav>
     </header>
 
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
-
-    <!-- MAIN WORKSPACE -->
-    <main id="main-workspace" class="hidden flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6">
-
-        <!-- TARM -->
-        <section id="view-tarm" class="view-section ops-uppercase hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-4 mb-5">
-                    <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-samu-orange/15 border border-samu-orange/40 flex items-center justify-center text-samu-orange"><i class="fa-solid fa-phone-volume text-lg"></i></div><div><h2 class="text-base sm:text-lg font-bold">Abertura de Ocorrência • Telefonia 192</h2><p class="text-xs text-slate-500">Central de Regulação Samu Regional Sousa-PB • Sempre passa pelo Médico Regulador</p></div></div>
-                    <button type="button" onclick="fillMockCall()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-400 border border-slate-300 dark:border-slate-700 font-semibold"><i class="fa-solid fa-wand-magic-sparkles"></i> Simular Ligação</button>
-                </div>
-                <form id="form-tarm" onsubmit="handleCreateOccurrence(event)" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div><label class="block text-xs font-semibold mb-1">Telefone Solicitante *</label><input type="text" id="tarm-telefone" required placeholder="(83) 99999-0000" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-mono outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Nome do Solicitante *</label><input type="text" id="tarm-solicitante" required placeholder="Ex: Maria da Silva (Esposa)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Nome do Paciente *</label><input type="text" id="tarm-nome" required placeholder="Ex: José da Silva" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <div><label class="block text-xs font-semibold mb-1">Idade Aproximada</label><input type="text" id="tarm-idade" placeholder="Ex: 58 anos" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Sexo Biológico</label><select id="tarm-sexo" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="M">Masculino</option><option value="F">Feminino</option><option value="I">Não Informado</option></select></div>
-                        <div><div class="flex items-center justify-between mb-1"><label class="text-xs font-semibold">Município *</label><button type="button" onclick="openAdmSubtabAndFocus('municipalities')" class="text-[11px] font-bold text-samu-orange hover:underline">+ Cadastrar</button></div><select id="tarm-municipio" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></select></div>
-                        <div><label class="block text-xs font-semibold mb-1">Origem da Solicitação *</label><select id="tarm-origem" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="Domicílio">Domicílio</option><option value="Hospital / UPA">Hospital / UPA</option><option value="Via Pública">Via Pública</option><option value="Escola / Creche">Escola / Creche</option><option value="UBS / PSF">UBS / PSF</option><option value="Estabelecimento Comercial">Estabelecimento Comercial</option><option value="Indústria / Obra">Indústria / Obra</option><option value="Transporte / Rodovia">Transporte / Rodovia</option><option value="Instituição / ILPI">Instituição / ILPI</option><option value="Outros">Outros</option></select></div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div><label class="block text-xs font-semibold mb-1">Logradouro *</label><input type="text" id="tarm-logradouro" required placeholder="Ex: Rua Cel. José Gomes de Sá, 120" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Bairro / Distrito *</label><input type="text" id="tarm-bairro" required placeholder="Ex: Centro / São Gonçalo" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Ponto de Referência *</label><input type="text" id="tarm-referencia" required placeholder="Ex: Próximo à Praça da Matriz" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                    </div>
+    <!-- ÁREA PRINCIPAL -->
+    <main id="main-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+        <!-- 1. TARM -->
+        <section id="view-tarm" class="view-section grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
                     <div>
-                        <label class="block text-xs font-semibold mb-2">Motivo / Natureza do Chamado *</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-2">
-                            <label class="cursor-pointer min-w-0">
-                                <input type="radio" name="tarm-motivo" value="Clínico" checked class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-sky-950/25 border-2 border-sky-700/45 text-sky-300 peer-checked:bg-sky-600 peer-checked:border-sky-300 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-heart-pulse shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Clínico</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer min-w-0">
-                                <input type="radio" name="tarm-motivo" value="Trauma" class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-red-950/25 border-2 border-red-700/45 text-red-300 peer-checked:bg-red-600 peer-checked:border-red-300 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-car-burst shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Trauma</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer min-w-0">
-                                <input type="radio" name="tarm-motivo" value="Obstétrico" class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-pink-950/25 border-2 border-pink-700/45 text-pink-300 peer-checked:bg-pink-600 peer-checked:border-pink-300 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-baby shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Obstétrico</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer min-w-0">
-                                <input type="radio" name="tarm-motivo" value="Psiquiátrico" class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-violet-950/25 border-2 border-violet-700/45 text-violet-300 peer-checked:bg-violet-600 peer-checked:border-violet-300 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-brain shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Psiquiátrico</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer min-w-0">
-                                <input type="radio" name="tarm-motivo" value="Pediátrico" class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-amber-950/25 border-2 border-amber-700/45 text-amber-300 peer-checked:bg-amber-500 peer-checked:border-amber-200 peer-checked:text-slate-950 peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-child-reaching shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Pediátrico</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer min-w-0">
-                                <input type="radio" name="tarm-motivo" value="Transferência" class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-indigo-950/25 border-2 border-indigo-700/45 text-indigo-300 peer-checked:bg-indigo-600 peer-checked:border-indigo-300 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-right-left shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Transferência</span>
-                                </div>
-                            </label>
-                            <label class="cursor-pointer min-w-0 sm:col-span-2 xl:col-span-2">
-                                <input type="radio" name="tarm-motivo" value="Outros" class="peer sr-only">
-                                <div class="h-11 px-3 rounded-xl bg-slate-800/40 border-2 border-slate-600/45 text-slate-300 peer-checked:bg-slate-600 peer-checked:border-slate-300 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 transition">
-                                    <i class="fa-solid fa-circle-nodes shrink-0 text-sm"></i>
-                                    <span class="text-xs font-extrabold tracking-wide truncate">Outros</span>
-                                </div>
-                            </label>
+                        <h2 class="text-base font-extrabold text-white">Registro de Chamado • TARM 192</h2>
+                        <p class="text-xs text-slate-400">O chamado segue obrigatoriamente para Regulação Médica.</p>
+                    </div>
+                    <button type="button" onclick="fillMockCall()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300">Preencher Teste</button>
+                </div>
+
+                <form id="form-tarm" onsubmit="handleCreateOccurrence(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Telefone *</label>
+                            <input type="text" id="tarm-telefone" required placeholder="(83) 99999-9999" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Solicitante *</label>
+                            <input type="text" id="tarm-solicitante" required placeholder="Nome / Parentesco" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
                         </div>
                     </div>
-                    <div><label class="block text-xs font-semibold mb-1">Queixa Principal / Motivo Detalhado *</label><textarea id="tarm-queixa" rows="3" required placeholder="Ex: Queda de moto, dor torácica, crise convulsiva..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></textarea></div>
-                    <div class="flex justify-end"><button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-samu-red to-samu-orange text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-paper-plane"></i> Transferir para Médico Regulador</button></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold mb-1">Paciente *</label>
+                            <input type="text" id="tarm-nome" required placeholder="Nome completo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Idade</label>
+                            <input type="text" id="tarm-idade" placeholder="Ex: 45 anos" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Sexo</label>
+                            <select id="tarm-sexo" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                                <option value="M">Masculino</option>
+                                <option value="F">Feminino</option>
+                                <option value="NI">Não informado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Município *</label>
+                            <select id="tarm-municipio" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Origem da Solicitação</label>
+                            <select id="tarm-origem" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                                <option value="Domicílio">Domicílio</option>
+                                <option value="Via Pública">Via Pública</option>
+                                <option value="UBS / PSF">UBS / PSF</option>
+                                <option value="UPA / Hospital">UPA / Hospital</option>
+                                <option value="Rodovia">Rodovia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Logradouro / Endereço *</label>
+                            <input type="text" id="tarm-logradouro" required placeholder="Rua, nº" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Bairro / Distrito *</label>
+                            <input type="text" id="tarm-bairro" required placeholder="Bairro ou distrito" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Ponto de Referência</label>
+                        <input type="text" id="tarm-referencia" placeholder="Próximo a..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1.5">Natureza / Motivo *</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <label class="cursor-pointer"><input type="radio" name="tarm-motivo" value="Clínico" checked class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Clínico</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="tarm-motivo" value="Trauma" class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Trauma</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="tarm-motivo" value="Obstétrico" class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Obstétrico</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="tarm-motivo" value="Psiquiátrico" class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Psiquiátrico</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="tarm-motivo" value="Pediátrico" class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Pediátrico</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="tarm-motivo" value="Transferência" class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Transferência</div></label>
+                            <label class="cursor-pointer col-span-2 sm:col-span-2"><input type="radio" name="tarm-motivo" value="Outros" class="peer sr-only"><div class="py-2 px-2.5 rounded-xl bg-slate-950 border border-slate-800 peer-checked:border-samu-orange peer-checked:bg-samu-orange/15 text-center text-xs font-bold">Outros</div></label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold mb-1">Queixa Principal / Relato *</label>
+                        <textarea id="tarm-queixa" rows="3" required placeholder="Descreva os sinais, sintomas e condições iniciais..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-samu-orange hover:bg-orange-500 text-white text-sm font-extrabold shadow-lg transition">Transferir para Médico Regulador</button>
                 </form>
             </div>
-            <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col">
-                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 mb-4"><h3 class="text-base font-bold">Fila de Espera • Regulação Médica</h3><span id="tarm-queue-count" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 font-mono text-xs font-bold">0 na fila</span></div>
-                <div id="tarm-queue-list" class="space-y-3 overflow-y-auto max-h-[540px] pr-1 flex-1"></div>
+
+            <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white">Fila de Espera • Regulação Médica</h3>
+                        <p class="text-xs text-slate-400">Chamados aguardando classificação médica</p>
+                    </div>
+                    <span id="tarm-queue-count" class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-bold">0 na fila</span>
+                </div>
+                <div id="tarm-queue-list" class="space-y-3 overflow-y-auto max-h-[680px] pr-1"></div>
             </div>
         </section>
 
-        <!-- MÉDICO -->
-        <section id="view-medico" class="view-section ops-uppercase hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
-                <h2 class="text-base font-bold border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">Aguardando Decisão Médica</h2>
-                <div id="medico-queue-list" class="space-y-3 overflow-y-auto max-h-[650px] pr-1 flex-1"></div>
+        <!-- 2. REGULAÇÃO MÉDICA -->
+        <section id="view-medico" class="view-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <h3 class="text-sm font-extrabold text-white border-b border-slate-800 pb-3 mb-3">Ocorrências Aguardando Médico</h3>
+                <div id="medico-queue-list" class="space-y-2.5 max-h-[700px] overflow-y-auto pr-1"></div>
             </div>
-            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-                <div id="medico-empty-state" class="min-h-[450px] flex flex-col items-center justify-center text-center p-8"><h3 class="text-lg font-bold">Nenhuma Ocorrência Selecionada</h3><p class="text-sm text-slate-500 mt-1">Clique em um chamado na fila à esquerda.</p></div>
+
+            <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div id="medico-readonly-banner" class="hidden mb-4 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 font-semibold">
+                    <i class="fa-solid fa-lock mr-1.5"></i>Modo Consulta (TARM): você pode visualizar a ficha, mas não pode validar regulação nem despachar ao Rádio.
+                </div>
+
+                <div id="medico-empty-state" class="py-20 text-center text-slate-400 text-sm">
+                    Selecione uma ocorrência na fila à esquerda para visualizar ou regular.
+                </div>
+
                 <form id="form-medico" onsubmit="handleMedicalRegulation(event)" class="hidden space-y-5">
-                    <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
-                            <div class="flex flex-wrap items-center gap-2"><span id="med-proto" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 font-mono text-xs font-bold">#SAMU</span><span id="med-motivo" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-semibold">Clínico</span><span id="med-origem" class="px-2.5 py-1 rounded bg-indigo-950 text-indigo-300 text-xs font-semibold">Domicílio</span><span id="med-municipio" class="px-2.5 py-1 rounded bg-amber-950 text-amber-300 text-xs font-semibold">Sousa</span></div>
-                            <div class="text-xs font-mono">Fila: <span id="med-wait-timer" class="text-amber-400 font-bold">00:00</span></div>
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span id="med-proto" class="font-mono text-sm font-black text-samu-orange">---</span>
+                                <span id="med-motivo" class="px-2.5 py-1 rounded text-xs font-bold border">---</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span id="med-origem" class="px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 font-bold">---</span>
+                                <span id="med-municipio" class="px-2 py-0.5 rounded bg-slate-800 text-white font-bold">---</span>
+                                <span class="font-mono text-amber-300">Espera: <strong id="med-wait-timer">00:00</strong></span>
+                            </div>
                         </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                            <div><p id="med-paciente" class="text-sm font-bold">---</p><p id="med-solicitante" class="text-slate-400 mt-0.5">---</p><p id="med-telefone" class="font-mono text-slate-400 mt-0.5">---</p></div>
-                            <div><p id="med-endereco" class="text-sm font-semibold">---</p><p id="med-referencia" class="text-amber-400 font-semibold mt-0.5">---</p></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1">
+                            <div id="med-paciente" class="font-bold text-white">---</div>
+                            <div id="med-solicitante" class="text-slate-300">---</div>
+                            <div id="med-telefone" class="font-mono text-slate-300">---</div>
                         </div>
-                        <div><div class="flex justify-between text-xs text-slate-400"><span>Relato / Motivo TARM:</span><span id="med-tarm-author" class="font-mono">---</span></div><p id="med-queixa-tarm" class="text-sm bg-amber-950/20 border border-amber-900/40 rounded-lg p-2.5 mt-1">---</p></div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                        <div><label class="block text-[11px] mb-1">Glasgow</label><select id="med-consciencia" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs"><option value="Lúcido / Orientado (15)">Lúcido / Orientado (15)</option><option value="Sonolento / Confuso (12-14)">Sonolento / Confuso (12-14)</option><option value="Torporoso (9-11)">Torporoso (9-11)</option><option value="Inconsciente / Coma (<=8)">Inconsciente / Coma (&le;8)</option></select></div>
-                        <div><label class="block text-[11px] mb-1">Respiração</label><select id="med-respiracao" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs"><option value="Eupneico / Normal">Eupneico / Normal</option><option value="Dispneia Leve/Moderada">Dispneia Leve/Moderada</option><option value="Dispneia Grave / Cianose">Dispneia Grave / Cianose</option><option value="Apneia / Parada">Apneia / Parada</option></select></div>
-                        <div><label class="block text-[11px] mb-1">PA / Pulso</label><input type="text" id="med-pa" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono"></div>
-                        <div><label class="block text-[11px] mb-1">SatO₂ / HGT</label><input type="text" id="med-sato2" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono"></div>
-                        <div><label class="block text-[11px] mb-1">CID-10 * (Digite p/ buscar)</label><input type="text" id="med-cid" list="cid-datalist" required autocomplete="off" placeholder="Digite código ou doença..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono outline-none focus:border-samu-orange"><datalist id="cid-datalist"></datalist></div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <label class="cursor-pointer min-w-0">
-                            <input type="radio" name="med-risco" value="Vermelho" required class="peer sr-only">
-                            <div class="h-12 px-3 rounded-xl bg-red-950/30 border-2 border-red-700/50 text-red-300 peer-checked:bg-red-600 peer-checked:border-red-200 peer-checked:text-white peer-checked:shadow-md flex items-center justify-center gap-2 text-xs font-extrabold transition">
-                                <i class="fa-solid fa-triangle-exclamation shrink-0"></i>
-                                <span class="truncate">VERMELHO</span>
+                        <div class="text-xs text-slate-300">
+                            <span id="med-endereco" class="font-semibold text-white">---</span> • <span id="med-referencia" class="text-amber-300">---</span>
+                        </div>
+                        <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs">
+                            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                                <span>Queixa Registrada pelo TARM</span>
+                                <span id="med-tarm-author">---</span>
                             </div>
-                        </label>
-                        <label class="cursor-pointer min-w-0">
-                            <input type="radio" name="med-risco" value="Amarelo" class="peer sr-only">
-                            <div class="h-12 px-3 rounded-xl bg-amber-950/30 border-2 border-amber-700/50 text-amber-300 peer-checked:bg-amber-400 peer-checked:border-amber-100 peer-checked:text-slate-950 peer-checked:shadow-md flex items-center justify-center gap-2 text-xs font-extrabold transition">
-                                <i class="fa-solid fa-circle-exclamation shrink-0"></i>
-                                <span class="truncate">AMARELO</span>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer min-w-0">
-                            <input type="radio" name="med-risco" value="Verde" class="peer sr-only">
-                            <div class="h-12 px-3 rounded-xl bg-emerald-950/30 border-2 border-emerald-700/50 text-emerald-300 peer-checked:bg-emerald-500 peer-checked:border-emerald-100 peer-checked:text-slate-950 peer-checked:shadow-md flex items-center justify-center gap-2 text-xs font-extrabold transition">
-                                <i class="fa-solid fa-shield-heart shrink-0"></i>
-                                <span class="truncate">VERDE</span>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer min-w-0">
-                            <input type="radio" name="med-risco" value="Azul" class="peer sr-only">
-                            <div class="h-12 px-3 rounded-xl bg-sky-950/30 border-2 border-sky-700/50 text-sky-300 peer-checked:bg-sky-500 peer-checked:border-sky-100 peer-checked:text-slate-950 peer-checked:shadow-md flex items-center justify-center gap-2 text-xs font-extrabold transition">
-                                <i class="fa-solid fa-notes-medical shrink-0"></i>
-                                <span class="truncate">AZUL</span>
-                            </div>
-                        </label>
+                            <p id="med-queixa-tarm" class="text-white font-medium">---</p>
+                        </div>
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950/80 p-4 rounded-xl border border-slate-800">
-                        <div><label class="block text-xs font-bold mb-1.5">Conduta *</label><select id="med-decisao" onchange="toggleDestinationField()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold"><option value="Envio de USB (Suporte Básico)">Envio de USB (Suporte Básico)</option><option value="Envio de USA (Suporte Avançado - UTI)">Envio de USA (Suporte Avançado - UTI)</option><option value="Envio Conjunto (USB + USA)">Apoio Conjunto (USB + USA)</option><option value="Orientação Médica (Encerrar)">Orientação Médica / Telemedicina (Encerrar)</option><option value="Chamado Improcedente / Trote (Encerrar)">Chamado Improcedente / Trote (Encerrar)</option></select></div>
-                        <div id="med-destino-wrapper"><label class="block text-xs font-bold mb-1.5">Unidade de Destino (PB) (Digite p/ buscar)</label><input type="text" id="med-destino" list="destination-datalist" autocomplete="off" placeholder="Digite hospital, UPA ou município..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-samu-orange"><datalist id="destination-datalist"></datalist></div>
+
+                    <div id="medico-clinical-fields" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold mb-2">Classificação de Risco *</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <label class="cursor-pointer"><input type="radio" name="med-risco" value="Vermelho" required class="peer sr-only"><div class="py-2.5 rounded-xl bg-red-950/40 border border-red-700/60 peer-checked:bg-red-600 peer-checked:text-white text-center text-xs font-extrabold text-red-300">Vermelho</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="med-risco" value="Amarelo" class="peer sr-only"><div class="py-2.5 rounded-xl bg-amber-950/40 border border-amber-700/60 peer-checked:bg-amber-500 peer-checked:text-slate-950 text-center text-xs font-extrabold text-amber-300">Amarelo</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="med-risco" value="Verde" class="peer sr-only"><div class="py-2.5 rounded-xl bg-emerald-950/40 border border-emerald-700/60 peer-checked:bg-emerald-500 peer-checked:text-slate-950 text-center text-xs font-extrabold text-emerald-300">Verde</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="med-risco" value="Azul" class="peer sr-only"><div class="py-2.5 rounded-xl bg-sky-950/40 border border-sky-700/60 peer-checked:bg-sky-500 peer-checked:text-slate-950 text-center text-xs font-extrabold text-sky-300">Azul</div></label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="med-cid" class="block text-xs font-bold mb-1">CID-10 *</label>
+                                <input type="text" id="med-cid" list="cid-datalist" required placeholder="Digite ou selecione CID-10" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                                <datalist id="cid-datalist"></datalist>
+                            </div>
+                            <div>
+                                <label for="med-decisao" class="block text-xs font-bold mb-1">Conduta / Decisão Médica *</label>
+                                <select id="med-decisao" onchange="toggleDestinationField()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                                    <option value="Envio de USA (Suporte Avançado)">Envio de USA (Suporte Avançado)</option>
+                                    <option value="Envio de USB (Suporte Básico)">Envio de USB (Suporte Básico)</option>
+                                    <option value="Envio de USA + USB">Envio de USA + USB</option>
+                                    <option value="Orientação Médica (Encerrar)">Orientação Médica (Encerrar)</option>
+                                    <option value="Chamado Improcedente / Trote (Encerrar)">Chamado Improcedente / Trote (Encerrar)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="med-destino-wrapper">
+                            <label for="med-destino" class="block text-xs font-bold mb-1">Unidade de Destino *</label>
+                            <input type="text" id="med-destino" list="destination-datalist" placeholder="Hospital, UPA ou unidade de referência" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange">
+                            <datalist id="destination-datalist"></datalist>
+                        </div>
+
+                        <div>
+                            <label for="med-parecer" class="block text-xs font-bold mb-1">Parecer / Conduta Inicial</label>
+                            <textarea id="med-parecer" rows="3" placeholder="Orientações, medicações prévias, observações..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-samu-orange"></textarea>
+                        </div>
                     </div>
-                    <div><label class="block text-xs font-semibold mb-1">Parecer Médico *</label><textarea id="med-parecer" rows="2" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea></div>
-                    <div class="flex justify-end"><button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-check-double"></i> Validar Regulação Médica</button></div>
+
+                    <div id="medico-submit-wrapper" class="flex justify-end">
+                        <button type="submit" id="btn-validar-regulacao" class="px-6 py-3 rounded-xl bg-samu-orange hover:bg-orange-500 text-white text-sm font-extrabold shadow-lg transition">Validar Regulação Médica</button>
+                    </div>
                 </form>
             </div>
         </section>
 
-        <!-- RÁDIO -->
-        <section id="view-radio" class="view-section ops-uppercase hidden space-y-6">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
-                    <div><h2 class="text-base sm:text-lg font-bold flex items-center gap-2"><i class="fa-solid fa-tower-broadcast text-samu-orange"></i><span>Ocorrências Reguladas & Controle de Missão (QTI / QTH / QTA)</span></h2><p class="text-xs text-slate-500">Clique em "Abrir Modal" para ver detalhes completos, ou use Apoio, Maps e Cancelamento</p></div>
+        <!-- 3. RÁDIO OPERADOR & FROTA -->
+        <section id="view-radio" class="view-section hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Despacho de Ocorrências • Rádio Operador</h2>
+                        <p class="text-xs text-slate-400">Gerencie QTI, QTH, transporte, QTA, apoios externos e cancelamentos</p>
+                    </div>
                     <div class="flex items-center gap-2 text-xs">
-                        <span class="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-400 border border-red-500/30 font-semibold">Aguardando Despacho: <strong id="radio-pending-count">0</strong></span>
-                        <span class="px-2.5 py-1 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/30 font-semibold">Em Missão: <strong id="radio-mission-count">0</strong></span>
+                        <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">Aguardando VTR: <strong id="radio-pending-count">0</strong></span>
+                        <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold">Em Missão: <strong id="radio-mission-count">0</strong></span>
                     </div>
                 </div>
                 <div id="radio-occurrences-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
             </div>
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
                     <div>
-                        <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-truck-medical text-emerald-500"></i><span>Frota Operacional Ativa • Central de Regulação Samu Regional Sousa-PB</span></h3>
-                        <p class="text-xs text-slate-500">Altere o status operacional (Baixa e Indisponível exigem motivo; retorno a Disponível é direto)</p>
+                        <h3 class="text-base font-extrabold text-white">Frota Regional & Bases Descentralizadas</h3>
+                        <p class="text-xs text-slate-400">Controle operacional de viaturas USA e USB</p>
                     </div>
-                    <div id="fleet-status-summary" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono"></div>
+                    <div id="fleet-status-summary" class="flex flex-wrap gap-1.5 text-[11px]"></div>
                 </div>
-                <div id="fleet-status-filters" class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-slate-800/80"></div>
+                <div id="fleet-status-filters" class="flex flex-wrap gap-1.5"></div>
                 <div id="fleet-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
             </div>
         </section>
 
-        <!-- INDICADORES -->
+        <!-- 4. INDICADORES & BPA -->
         <section id="view-indicadores" class="view-section hidden space-y-6">
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 shadow-xl">
-                <div><h2 class="text-base sm:text-lg font-bold">Boletim de Produção Ambulatorial (BPA / e-SUS SAMU)</h2><p class="text-xs text-slate-500">CNES 3783618</p></div>
-                <div class="flex gap-2.5">
-                    <button type="button" onclick="exportData('csv')" class="px-4 py-2 rounded-xl bg-slate-800 text-emerald-400 text-xs font-bold">Exportar BPA (CSV)</button>
-                    <button type="button" onclick="exportData('json')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Exportar Lote e-SUS (JSON)</button>
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><p class="text-[11px] text-slate-400 font-bold">Total de Chamados</p><p id="kpi-total" class="text-2xl font-black text-white mt-1">0</p></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><p class="text-[11px] text-slate-400 font-bold">Envio de Viatura</p><p id="kpi-viaturas" class="text-2xl font-black text-samu-orange mt-1">0</p></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><p class="text-[11px] text-slate-400 font-bold">Orientação Médica</p><p id="kpi-orientacao" class="text-2xl font-black text-emerald-400 mt-1">0%</p></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><p class="text-[11px] text-slate-400 font-bold">Improcedente / Trote</p><p id="kpi-trote" class="text-2xl font-black text-red-400 mt-1">0</p></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4"><p class="text-[11px] text-slate-400 font-bold">Tempo Médio Resposta</p><p id="kpi-tmr" class="text-2xl font-black text-sky-400 mt-1">00m 00s</p></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-extrabold text-white">Distribuição por Risco</h3>
+                    <div id="chart-risk" class="space-y-2.5"></div>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                    <h3 class="text-sm font-extrabold text-white">Ocorrências por Município</h3>
+                    <div id="chart-municipalities" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Total</span><div id="kpi-total" class="text-3xl font-extrabold font-mono mt-2">0</div></div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">TMR</span><div id="kpi-tmr" class="text-3xl font-extrabold text-amber-400 font-mono mt-2">00m 00s</div></div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Viaturas</span><div id="kpi-viaturas" class="text-3xl font-extrabold font-mono mt-2">0</div></div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Telemedicina</span><div id="kpi-orientacao" class="text-3xl font-extrabold text-emerald-400 font-mono mt-2">0%</div></div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><span class="text-xs text-slate-400 uppercase">Trote / Improcedente</span><div id="kpi-trote" class="text-3xl font-extrabold text-red-400 font-mono mt-2">0</div></div>
-            </div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="text-sm font-bold uppercase mb-4">Risco</h3><div id="chart-risk" class="space-y-4"></div></div>
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5"><h3 class="text-sm font-bold uppercase mb-4">Municípios</h3><div id="chart-municipalities" class="space-y-3 max-h-[280px] overflow-y-auto"></div></div>
-            </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
-                <h3 class="text-sm font-bold uppercase mb-4">Auditoria</h3>
-                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2.5 px-3">Protocolo</th><th class="py-2.5 px-3">Hora</th><th class="py-2.5 px-3">Município</th><th class="py-2.5 px-3">Origem / Paciente / Endereço / Queixa</th><th class="py-2.5 px-3">Risco</th><th class="py-2.5 px-3">CID-10</th><th class="py-2.5 px-3">Viatura(s)</th><th class="py-2.5 px-3">Equipe</th><th class="py-2.5 px-3">Status</th></tr></thead><tbody id="bpa-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody></table></div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-extrabold text-white">Boletim de Produção Ambulatorial (BPA)</h3>
+                    <div class="flex flex-wrap gap-2 no-print">
+                        <button type="button" onclick="exportData('csv')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Exportar CSV</button>
+                        <button type="button" onclick="exportData('json')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">Exportar JSON</button>
+                        <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-samu-orange hover:bg-orange-500 text-white text-xs font-bold">Imprimir</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                            <tr>
+                                <th class="py-2.5 px-3">Protocolo</th>
+                                <th class="py-2.5 px-3">Hora</th>
+                                <th class="py-2.5 px-3">Município</th>
+                                <th class="py-2.5 px-3">Paciente / Endereço</th>
+                                <th class="py-2.5 px-3">Risco</th>
+                                <th class="py-2.5 px-3">CID-10</th>
+                                <th class="py-2.5 px-3">VTRs</th>
+                                <th class="py-2.5 px-3">TARM</th>
+                                <th class="py-2.5 px-3">Etapa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bpa-table-body" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
-        <!-- ADM -->
-        <section id="view-adm" class="view-section hidden space-y-6">
+        <!-- 5. ADMINISTRAÇÃO -->
+        <section id="view-adm" class="view-section hidden space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
                 <div class="flex flex-wrap gap-2">
                     <button type="button" id="subtab-staff-btn" onclick="switchAdmSubtab('staff')" class="px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold">Profissionais</button>
-                    <button type="button" id="subtab-bases-btn" onclick="switchAdmSubtab('bases')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Bases & CNES</button>
+                    <button type="button" id="subtab-bases-btn" onclick="switchAdmSubtab('bases')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Bases & Frota</button>
                     <button type="button" id="subtab-municipalities-btn" onclick="switchAdmSubtab('municipalities')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Municípios</button>
                     <button type="button" id="subtab-cids-btn" onclick="switchAdmSubtab('cids')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">CID-10</button>
-                    <button type="button" id="subtab-destinations-btn" onclick="switchAdmSubtab('destinations')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Unidades (PB)</button>
+                    <button type="button" id="subtab-destinations-btn" onclick="switchAdmSubtab('destinations')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Unidades Destino</button>
                 </div>
-                <button type="button" onclick="openConfirmClearModal()" class="px-3.5 py-2 rounded-xl bg-red-950/40 text-red-300 border border-red-800/60 text-xs font-bold">Limpar Ocorrências</button>
+                <button type="button" onclick="openConfirmClearModal()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold"><i class="fa-solid fa-trash mr-1"></i>Limpar Ocorrências</button>
             </div>
 
-            <!-- ADM: Profissionais -->
-            <div id="adm-staff-panel" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
-                    <form id="form-staff" onsubmit="handleSaveStaff(event)" class="space-y-3">
-                        <input type="hidden" id="staff-edit-id">
-                        <input type="text" id="staff-name" required placeholder="Nome" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        <div class="grid grid-cols-2 gap-3">
-                            <select id="staff-role" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"><option value="TARM">TARM</option><option value="MEDICO">Médico Regulador</option><option value="RADIO">Rádio Operador</option><option value="ADMIN">Coordenação / ADM</option></select>
-                            <input type="text" id="staff-reg" placeholder="Matrícula" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono">
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="staff-username" required placeholder="Usuário" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono">
-                            <input type="text" id="staff-password" required placeholder="Senha" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono">
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="staff-turno" value="Plantão 12h" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                            <select id="staff-active" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"><option value="true">Ativo</option><option value="false">Inativo</option></select>
-                        </div>
-                        <div class="flex gap-2">
-                            <button type="submit" id="btn-save-staff" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">Salvar Profissional</button>
-                            <button type="button" onclick="resetStaffForm()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm transition">Cancelar</button>
-                        </div>
-                    </form>
+            <!-- Profissionais -->
+            <div id="adm-staff-panel" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-extrabold text-white">Equipe Operacional (<span id="staff-count-badge">0</span>)</h3>
+                    <button type="button" onclick="resetStaffForm()" class="text-xs text-slate-400 hover:text-white">Limpar formulário</button>
                 </div>
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Profissionais</h3><span id="staff-count-badge" class="font-mono text-xs">0</span></div><table class="w-full text-left text-xs"><tbody id="staff-table-body" class="divide-y divide-slate-800"></tbody></table></div>
+                <form id="form-staff" onsubmit="handleSaveStaff(event)" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <input type="hidden" id="staff-edit-id">
+                    <input type="text" id="staff-name" required placeholder="Nome completo" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <select id="staff-role" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="TARM">TARM 192</option>
+                        <option value="MEDICO">Médico Regulador</option>
+                        <option value="RADIO">Rádio Operador</option>
+                        <option value="ADMIN">Coordenação / ADM</option>
+                    </select>
+                    <input type="text" id="staff-reg" placeholder="CRM / COREN / Matrícula" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="staff-username" required placeholder="Usuário" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="staff-password" required placeholder="Senha" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="staff-turno" value="Plantão 12h" placeholder="Turno" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <select id="staff-active" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="true">Ativo</option>
+                        <option value="false">Inativo</option>
+                    </select>
+                    <button type="submit" id="btn-save-staff" class="sm:col-span-2 lg:col-span-2 py-2 rounded-xl bg-samu-orange hover:bg-orange-500 text-white text-xs font-bold">Salvar Profissional</button>
+                </form>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-950 text-slate-400 text-[10px] uppercase">
+                            <tr><th class="py-2 px-3">Nome</th><th class="py-2 px-3">Função</th><th class="py-2 px-3">Usuário</th><th class="py-2 px-3">Turno</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Ação</th></tr>
+                        </thead>
+                        <tbody id="staff-table-body" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <!-- ADM: Bases -->
-            <div id="adm-bases-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
-                    <form id="form-base" onsubmit="handleSaveBase(event)" class="space-y-3">
-                        <input type="hidden" id="base-edit-id">
-                        <input type="text" id="base-nome" required placeholder="Base" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="base-municipio" required placeholder="Município" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                            <div class="flex gap-1.5"><input type="text" id="base-cnes" maxlength="7" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono"><button type="button" onclick="document.getElementById('base-cnes').value = generateUniqueCnes()" class="px-3 rounded-xl bg-amber-950 text-amber-300 text-xs font-bold"><i class="fa-solid fa-rotate"></i></button></div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-3">
-                            <select id="base-tipo" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"><option value="USB">USB</option><option value="USA">USA</option><option value="MOTOLANCIA">Motolância</option></select>
-                            <input type="text" id="base-viatura" required placeholder="Viatura" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        </div>
-                        <select id="base-ativa" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"><option value="true">Ativa</option><option value="false">Inativa</option></select>
-                        <div class="flex gap-2">
-                            <button type="submit" id="btn-save-base" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">Salvar Base</button>
-                            <button type="button" onclick="resetBaseForm()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm transition">Cancelar</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Bases</h3><span id="bases-total-badge" class="font-mono text-xs">0</span></div><div id="bases-management-list" class="space-y-3"></div></div>
+            <!-- Bases & Frota -->
+            <div id="adm-bases-panel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 class="text-sm font-extrabold text-white">Bases e Viaturas (<span id="bases-total-badge">0</span>)</h3>
+                <form id="form-base" onsubmit="handleSaveBase(event)" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <input type="hidden" id="base-edit-id">
+                    <input type="text" id="base-nome" required placeholder="Nome da Base" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="base-municipio" required placeholder="Município" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="base-cnes" required placeholder="CNES" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <select id="base-tipo" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="USA">USA</option>
+                        <option value="USB">USB</option>
+                    </select>
+                    <input type="text" id="base-viatura" required placeholder="Identificação da VTR" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <select id="base-ativa" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                        <option value="true">Ativa</option>
+                        <option value="false">Inativa</option>
+                    </select>
+                    <button type="submit" id="btn-save-base" class="sm:col-span-3 lg:col-span-6 py-2 rounded-xl bg-samu-orange hover:bg-orange-500 text-white text-xs font-bold">Salvar Base</button>
+                </form>
+                <div id="bases-management-list" class="space-y-2.5"></div>
             </div>
 
-            <!-- ADM: Municípios -->
-            <div id="adm-municipalities-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
-                    <form id="form-municipality" onsubmit="handleSaveMunicipality(event)" class="space-y-3">
-                        <input type="hidden" id="mun-edit-id">
-                        <input type="text" id="mun-name" required placeholder="Município" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        <input type="text" id="mun-code" placeholder="IBGE" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono">
-                        <div class="flex gap-2">
-                            <button type="submit" id="btn-save-mun" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">Adicionar</button>
-                            <button type="button" onclick="resetMunicipalityForm()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm transition">Cancelar</button>
-                        </div>
-                    </form>
-                    <textarea id="bulk-municipalities-text" rows="4" class="mt-4 w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs font-mono" placeholder="Ex: Aparecida;2500908"></textarea>
-                    <button type="button" onclick="handleBulkMunicipalities()" class="mt-2 w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Importar</button>
+            <!-- Municípios -->
+            <div id="adm-municipalities-panel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 class="text-sm font-extrabold text-white">Municípios (<span id="municipalities-count-badge">0</span>)</h3>
+                <form id="form-municipality" onsubmit="handleSaveMunicipality(event)" class="flex flex-wrap gap-2.5">
+                    <input type="hidden" id="mun-edit-id">
+                    <input type="text" id="mun-name" required placeholder="Nome do município" class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="mun-code" placeholder="Código IBGE" class="w-40 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <button type="submit" id="btn-save-mun" class="px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold">Adicionar</button>
+                </form>
+                <div class="space-y-2">
+                    <textarea id="bulk-municipalities-text" rows="3" placeholder="Importação em lote (um por linha: Nome;IBGE)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+                    <button type="button" onclick="handleBulkMunicipalities()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Importar Lote</button>
                 </div>
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Municípios</h3><span id="municipalities-count-badge" class="font-mono text-xs">0</span></div><div id="municipalities-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div></div>
+                <div id="municipalities-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
             </div>
 
-            <!-- ADM: CID-10 -->
-            <div id="adm-cids-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
-                    <form id="form-cid" onsubmit="handleSaveCid(event)" class="space-y-3">
-                        <input type="hidden" id="cid-edit-id">
-                        <input type="text" id="cid-code" required placeholder="CID" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm font-mono">
-                        <input type="text" id="cid-desc" required placeholder="Descrição" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        <div class="flex gap-2">
-                            <button type="submit" id="btn-save-cid" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">Salvar</button>
-                            <button type="button" onclick="resetCidForm()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm transition">Cancelar</button>
-                        </div>
-                    </form>
-                    <textarea id="bulk-cid-text" rows="4" class="mt-4 w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs font-mono" placeholder="Ex: R07.4;Dor torácica"></textarea>
-                    <button type="button" onclick="handleBulkCids()" class="mt-2 w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Importar</button>
+            <!-- CID-10 -->
+            <div id="adm-cids-panel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 class="text-sm font-extrabold text-white">CID-10 (<span id="cids-count-badge">0</span>)</h3>
+                <form id="form-cid" onsubmit="handleSaveCid(event)" class="flex flex-wrap gap-2.5">
+                    <input type="hidden" id="cid-edit-id">
+                    <input type="text" id="cid-code" required placeholder="Código (ex: I21.9)" class="w-36 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="cid-desc" required placeholder="Descrição" class="flex-1 min-w-[220px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <button type="submit" id="btn-save-cid" class="px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold">Salvar</button>
+                </form>
+                <div class="space-y-2">
+                    <textarea id="bulk-cid-text" rows="3" placeholder="Importação em lote (um por linha: CODIGO;Descrição)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+                    <button type="button" onclick="handleBulkCids()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Importar Lote</button>
                 </div>
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">CID-10</h3><span id="cids-count-badge" class="font-mono text-xs">0</span></div><div id="cids-list" class="space-y-2"></div></div>
+                <div id="cids-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
             </div>
 
-            <!-- ADM: Unidades (PB) -->
-            <div id="adm-destinations-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
-                    <form id="form-destination" onsubmit="handleSaveDestination(event)" class="space-y-3">
-                        <input type="hidden" id="dest-edit-id">
-                        <input type="text" id="dest-name" required placeholder="Unidade" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        <div class="grid grid-cols-2 gap-3">
-                            <input type="text" id="dest-muni" placeholder="Município" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                            <input type="text" id="dest-type" value="Hospital / Unidade PB" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm">
-                        </div>
-                        <div class="flex gap-2">
-                            <button type="submit" id="btn-save-dest" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">Salvar</button>
-                            <button type="button" onclick="resetDestinationForm()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm transition">Cancelar</button>
-                        </div>
-                    </form>
-                    <textarea id="bulk-dest-text" rows="4" class="mt-4 w-full bg-slate-950 border border-slate-700 rounded-xl p-2 text-xs font-mono" placeholder="Ex: Hospital Regional de Sousa;Sousa;Hospital Regional"></textarea>
-                    <button type="button" onclick="handleBulkDestinations()" class="mt-2 w-full py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Importar</button>
+            <!-- Unidades Destino -->
+            <div id="adm-destinations-panel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <h3 class="text-sm font-extrabold text-white">Unidades de Destino (<span id="destinations-count-badge">0</span>)</h3>
+                <form id="form-destination" onsubmit="handleSaveDestination(event)" class="flex flex-wrap gap-2.5">
+                    <input type="hidden" id="dest-edit-id">
+                    <input type="text" id="dest-name" required placeholder="Nome da unidade" class="flex-1 min-w-[220px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="dest-muni" placeholder="Município" class="w-40 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input type="text" id="dest-type" value="Hospital / Unidade PB" placeholder="Tipo" class="w-44 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <button type="submit" id="btn-save-dest" class="px-4 py-2 rounded-xl bg-samu-orange text-white text-xs font-bold">Salvar</button>
+                </form>
+                <div class="space-y-2">
+                    <textarea id="bulk-dest-text" rows="3" placeholder="Importação em lote (um por linha: Nome;Município;Tipo)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+                    <button type="button" onclick="handleBulkDestinations()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">Importar Lote</button>
                 </div>
-                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Unidades</h3><span id="destinations-count-badge" class="font-mono text-xs">0</span></div><div id="destinations-list" class="space-y-2"></div></div>
+                <div id="destinations-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
             </div>
         </section>
     </main>
 
-    <footer id="main-footer" class="hidden bg-slate-900 border-t border-slate-800/80 py-3 px-4 mt-8">
-        <div class="max-w-[1600px] mx-auto flex flex-wrap justify-between gap-2 text-[11px] text-slate-400">
-            <span>Central de Regulação Samu Regional Sousa-PB • CNES 3783618</span>
-            <span>AP Store - Desenvolvimento de Sistemas • Padrão e-SUS SAMU 192 / SIA-DATASUS</span>
-        </div>
+    <footer id="main-footer" class="hidden border-t border-slate-900 py-4 px-4 text-center text-[11px] text-slate-500 no-print">
+        Central de Regulação Regional SAMU 192 • Sousa-PB • AP Store - Desenvolvimento de Sistemas
     </footer>
 
-    <!-- MODALS -->
-    <div id="radio-detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-walkie-talkie text-samu-orange"></i>
-                    <h3 id="radio-detail-title" class="text-base font-bold text-white">Detalhes da Ocorrência</h3>
-                </div>
-                <button type="button" onclick="closeRadioDetailModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+    <!-- MODAIS -->
+    <div id="radio-detail-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                <h3 id="radio-detail-title" class="text-base font-bold text-white">Detalhes da Ocorrência</h3>
+                <button type="button" onclick="closeRadioDetailModal()"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div id="radio-detail-body" class="space-y-3 text-xs"></div>
-            <div id="radio-detail-actions" class="pt-3 border-t border-slate-800 flex flex-wrap justify-end gap-2"></div>
+            <div id="radio-detail-body" class="text-xs space-y-3 max-h-[65vh] overflow-y-auto"></div>
+            <div id="radio-detail-actions" class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-800 text-xs"></div>
         </div>
     </div>
 
@@ -640,6 +670,35 @@
 
         function isClosingDecision(d) { const v = String(d || '').trim(); return CLOSING_DECISIONS.has(v) || v.includes('(Encerrar)'); }
         function escapeHtml(v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+        // Regras de permissão operacional
+        function getRoleUpper() { return String((currentOperator && currentOperator.role) || '').toUpperCase(); }
+        function canRegulateMedical() { const r = getRoleUpper(); return r === 'MEDICO' || r === 'ADMIN'; }
+        function canOperateRadio() { const r = getRoleUpper(); return r === 'RADIO' || r === 'ADMIN'; }
+        function isTarmConsultaMode() { return getRoleUpper() === 'TARM'; }
+        function blockUnauthorizedAction(title, msg) {
+            openConfirmModal(title || 'Acesso Restrito', msg || 'Seu perfil não possui permissão para executar esta ação.', null, 'Entendi');
+        }
+
+        function applyMedicalFormPermissions() {
+            const canReg = canRegulateMedical();
+            const isTarm = isTarmConsultaMode();
+            const banner = document.getElementById('medico-readonly-banner');
+            const clinicalBox = document.getElementById('medico-clinical-fields');
+            const submitWrap = document.getElementById('medico-submit-wrapper');
+            const btnValidar = document.getElementById('btn-validar-regulacao');
+
+            if (banner) banner.classList.toggle('hidden', !isTarm);
+            if (clinicalBox) {
+                clinicalBox.classList.toggle('medico-readonly-lock', !canReg);
+                clinicalBox.querySelectorAll('input, select, textarea').forEach(el => {
+                    el.disabled = !canReg;
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.readOnly = !canReg;
+                });
+            }
+            if (submitWrap) submitWrap.classList.toggle('hidden', !canReg);
+            if (btnValidar) btnValidar.disabled = !canReg;
+        }
 
         function getMotivoBadgeStyle(motivo) {
             const map = {
@@ -863,19 +922,26 @@
             if (!currentOperator) return;
             document.getElementById('login-screen').classList.add('hidden'); document.getElementById('main-header').classList.remove('hidden'); document.getElementById('main-workspace').classList.remove('hidden'); document.getElementById('main-footer').classList.remove('hidden');
             document.getElementById('operator-role-tag').textContent = getRoleLabel(currentOperator.role); document.getElementById('operator-name-display').textContent = currentOperator.name; document.getElementById('operator-reg-display').textContent = `${currentOperator.registro} • @${currentOperator.username}`;
-            const roleTabs = { TARM: ['tarm', 'indicadores'], MEDICO: ['medico', 'indicadores'], RADIO: ['radio', 'indicadores'], ADMIN: ['tarm', 'medico', 'radio', 'indicadores', 'adm'] };
+            const roleTabs = { TARM: ['tarm', 'medico', 'indicadores'], MEDICO: ['medico', 'indicadores'], RADIO: ['radio', 'indicadores'], ADMIN: ['tarm', 'medico', 'radio', 'indicadores', 'adm'] };
             const allowed = roleTabs[currentOperator.role] || ['tarm'];
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('hidden', !allowed.includes(btn.id.replace('tab-', ''))));
             switchTab(({ TARM: 'tarm', MEDICO: 'medico', RADIO: 'radio', ADMIN: 'adm' })[currentOperator.role] || 'tarm');
         }
         function switchTab(tab) {
+            if (tab === 'radio' && !canOperateRadio()) {
+                return blockUnauthorizedAction('Acesso Negado ao Rádio', 'O perfil TARM não pode acessar o Rádio Operador nem enviar ocorrências ao Rádio.');
+            }
+            if (tab === 'adm' && getRoleUpper() !== 'ADMIN') {
+                return blockUnauthorizedAction('Acesso Restrito', 'Apenas Coordenação / ADM.');
+            }
             document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
             document.getElementById(`view-${tab}`).classList.remove('hidden');
             document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('bg-samu-orange', 'text-white', 'shadow'); b.classList.add('text-slate-300', 'hover:bg-slate-800'); });
             const active = document.getElementById(`tab-${tab}`); active.classList.remove('text-slate-300', 'hover:bg-slate-800'); active.classList.add('bg-samu-orange', 'text-white', 'shadow');
+            applyMedicalFormPermissions();
             renderAll();
         }
-        function openAdmSubtabAndFocus(sub) { if (!currentOperator || currentOperator.role !== 'ADMIN') return showToast('Acesso Restrito', 'Apenas ADM.', 'red'); switchTab('adm'); switchAdmSubtab(sub); }
+        function openAdmSubtabAndFocus(sub) { if (!currentOperator || getRoleUpper() !== 'ADMIN') return blockUnauthorizedAction('Acesso Restrito', 'Apenas ADM.'); switchTab('adm'); switchAdmSubtab(sub); }
         function fillMockCall() {
             document.getElementById('tarm-telefone').value = '(83) 99923-4410'; document.getElementById('tarm-solicitante').value = 'Maria de Fátima (Esposa)'; document.getElementById('tarm-nome').value = 'Raimundo Nonato da Silva';
             document.getElementById('tarm-idade').value = '68 anos'; document.getElementById('tarm-sexo').value = 'M'; document.getElementById('tarm-municipio').value = 'Sousa'; document.getElementById('tarm-origem').value = 'Domicílio';
@@ -900,7 +966,7 @@
                 municipio: document.getElementById('tarm-municipio').value,
                 origem, logradouro, bairro, referencia, endereco: `${logradouro} • ${bairro}`, motivo,
                 queixa: document.getElementById('tarm-queixa').value.trim(),
-                stage: 'AGUARDANDO_MEDICO', // Bloqueio de fluxo: TARM nunca envia direto para o Rádio
+                stage: 'AGUARDANDO_MEDICO',
                 tarmOperator: `${currentOperator.name} (${currentOperator.registro})`,
                 viaturaIds: [], supportAgencies: [], dispatchHistory: []
             });
@@ -927,7 +993,9 @@
             document.getElementById('med-destino').value = (occ.destino && occ.destino !== 'Não se aplica (Encerrado)') ? occ.destino : '';
             document.getElementById('med-parecer').value = occ.parecer || '';
             document.getElementById('med-wait-timer').textContent = formatDuration(Date.now() - Number(occ.createdAt));
-            toggleDestinationField(); renderMedicoQueue();
+            toggleDestinationField();
+            applyMedicalFormPermissions();
+            renderMedicoQueue();
         }
         function toggleDestinationField() { const isClosing = isClosingDecision(document.getElementById('med-decisao').value); const wrap = document.getElementById('med-destino-wrapper'); const destInput = document.getElementById('med-destino'); wrap.classList.toggle('opacity-40', isClosing); wrap.classList.toggle('pointer-events-none', isClosing); if (isClosing && destInput) destInput.value = ''; }
         function resolveCatalogMatch(typedValue, catalogEntries, allowEmpty = false) {
@@ -940,6 +1008,9 @@
         }
         async function handleMedicalRegulation(e) {
             e.preventDefault(); if (!currentOperator || !selectedMedicoOccId) return;
+            if (!canRegulateMedical()) {
+                return blockUnauthorizedAction('Ação Bloqueada (TARM)', 'O perfil TARM não pode preencher regulação médica, validar conduta nem enviar para o Rádio.');
+            }
             const occ = occurrences.find(o => o.id === selectedMedicoOccId); const riscoInput = document.querySelector('input[name="med-risco"]:checked');
             if (!occ || !riscoInput) return showToast('Risco Obrigatório', 'Selecione a cor de risco.', 'red');
             const cidCatalog = cids.map(c => ({ code: String(c.code || '').trim(), label: `${c.code} - ${c.description}`, value: `${c.code} - ${c.description}` }));
@@ -958,6 +1029,7 @@
         }
 
         function openRadioDetailModal(occId) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Acesso Negado', 'Apenas Rádio Operador ou ADM.');
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             activeRadioDetailOccId = occId;
             const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
@@ -998,6 +1070,7 @@
         }
 
         function openSupportAgencyModal(occId) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Acesso Negado', 'Apenas Rádio Operador ou ADM.');
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             pendingSupportOccId = occId;
             document.getElementById('support-agency-info').innerHTML = `<div class="font-bold text-white">${escapeHtml(occ.id)} • ${escapeHtml(occ.motivo)}</div><div>${escapeHtml(occ.nome)} • ${escapeHtml(occ.municipio)}</div><div class="text-slate-400">${escapeHtml(formatFullAddress(occ))}</div>`;
@@ -1006,7 +1079,7 @@
         }
         function closeSupportAgencyModal() { pendingSupportOccId = null; const m = document.getElementById('support-agency-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         async function confirmSupportAgency(e) {
-            e.preventDefault(); if (!pendingSupportOccId || !currentOperator) return;
+            e.preventDefault(); if (!pendingSupportOccId || !currentOperator || !canOperateRadio()) return;
             const occ = occurrences.find(o => o.id === pendingSupportOccId); if (!occ) return;
             const agency = (document.querySelector('input[name="support-agency-radio"]:checked') || {}).value || 'Polícia Militar';
             const obs = (document.getElementById('support-agency-obs').value || '').trim();
@@ -1022,6 +1095,7 @@
         }
 
         function openCancelOccurrenceModal(occId) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Acesso Negado', 'Apenas Rádio Operador ou ADM.');
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             pendingCancelOccId = occId;
             const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
@@ -1033,7 +1107,7 @@
         }
         function closeCancelOccurrenceModal() { pendingCancelOccId = null; const m = document.getElementById('cancel-occurrence-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         async function confirmCancelOccurrence(e) {
-            e.preventDefault(); if (!pendingCancelOccId || !currentOperator) return;
+            e.preventDefault(); if (!pendingCancelOccId || !currentOperator || !canOperateRadio()) return;
             const occ = occurrences.find(o => o.id === pendingCancelOccId); if (!occ) return;
             const reason = (document.getElementById('cancel-occurrence-reason').value || '').trim();
             if (!reason) return showToast('Motivo Obrigatório', 'Informe o motivo do cancelamento.', 'red');
@@ -1052,6 +1126,7 @@
         }
 
         function openDispatchModal(occId, isSupport = false) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Ação Bloqueada (TARM)', 'A função de enviar/despachar para o Rádio é exclusiva do Rádio Operador e ADM.');
             activeDispatchOccId = occId; activeDispatchIsSupport = isSupport;
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             const currentIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
@@ -1062,7 +1137,9 @@
         }
         function closeDispatchModal() { activeDispatchOccId = null; activeDispatchIsSupport = false; const m = document.getElementById('dispatch-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         async function confirmMultiDispatch() {
-            if (!activeDispatchOccId || !currentOperator) return;
+            if (!activeDispatchOccId || !currentOperator || !canOperateRadio()) {
+                return blockUnauthorizedAction('Ação Bloqueada (TARM)', 'A função de enviar/despachar para o Rádio é exclusiva do Rádio Operador e ADM.');
+            }
             const occ = occurrences.find(o => o.id === activeDispatchOccId);
             const checkedIds = Array.from(document.querySelectorAll('input[name="dispatch-vtr-check"]:checked')).map(el => el.value);
             if (!occ || checkedIds.length === 0) return showToast('Selecione Viatura', 'Marque ao menos uma viatura disponível.', 'red');
@@ -1077,6 +1154,7 @@
         }
 
         function openFleetStatusModal(vehicleId, newStatus) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Acesso Negado', 'Apenas Rádio Operador ou ADM.');
             const veh = fleet.find(v => v.id === vehicleId); if (!veh) return;
             pendingFleetStatusContext = { vehicleId, newStatus };
             const isBaixa = newStatus === 'Baixada';
@@ -1089,7 +1167,7 @@
         }
         function closeFleetStatusModal() { pendingFleetStatusContext = null; const m = document.getElementById('fleet-status-modal'); m.classList.add('hidden'); m.classList.remove('flex'); renderRadioAndFleet(); }
         async function confirmFleetStatusReason(e) {
-            e.preventDefault(); if (!pendingFleetStatusContext || !currentOperator) return;
+            e.preventDefault(); if (!pendingFleetStatusContext || !currentOperator || !canOperateRadio()) return;
             const reason = (document.getElementById('fleet-status-reason-input').value || '').trim();
             if (!reason) return showToast('Motivo Obrigatório', 'Informe o motivo para registrar.', 'red');
             const { vehicleId, newStatus } = pendingFleetStatusContext; pendingFleetStatusContext = null;
@@ -1097,7 +1175,7 @@
             await applyVehicleManualStatus(vehicleId, newStatus, reason);
         }
         async function applyVehicleManualStatus(vehicleId, newStatus, reason = '') {
-            if (!currentOperator || !FLEET_MANUAL_STATUSES.includes(newStatus)) return;
+            if (!currentOperator || !canOperateRadio() || !FLEET_MANUAL_STATUSES.includes(newStatus)) return;
             const veh = fleet.find(v => v.id === vehicleId); if (!veh) return;
             const actor = `${currentOperator.name} (${currentOperator.registro})`;
             veh.status = newStatus; veh.currentOccId = null; veh.statusChangedAt = Date.now(); veh.statusChangedBy = actor;
@@ -1107,7 +1185,7 @@
             await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
         }
         async function changeVehicleManualStatus(vehicleId, newStatus) {
-            if (!currentOperator || !FLEET_MANUAL_STATUSES.includes(newStatus)) return;
+            if (!currentOperator || !canOperateRadio() || !FLEET_MANUAL_STATUSES.includes(newStatus)) return;
             const veh = fleet.find(v => v.id === vehicleId); if (!veh) return;
             if (veh.currentOccId && veh.status !== 'Disponível na Base') { showToast('Viatura em Missão', 'Encerre, redirecione ou cancele antes.', 'red'); renderRadioAndFleet(); return; }
             if (FLEET_REASON_REQUIRED_STATUSES.has(newStatus)) { openFleetStatusModal(vehicleId, newStatus); return; }
@@ -1115,6 +1193,7 @@
         }
         function setFleetStatusFilter(status) { fleetStatusFilter = status; renderRadioAndFleet(); }
         function openCancelVehicleModal(occId, vehicleId) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Acesso Negado', 'Apenas Rádio Operador ou ADM.');
             const occ = occurrences.find(o => o.id === occId), veh = fleet.find(v => v.id === vehicleId); if (!occ || !veh) return;
             cancelVehicleContext = { occId, vehicleId };
             document.getElementById('cancel-vehicle-info').innerHTML = `<div class="font-bold">${escapeHtml(veh.name)}</div><div>Ocorrência: <span class="font-mono font-bold">${escapeHtml(occ.id)}</span> • ${escapeHtml(occ.municipio)}</div><div>Status atual: <strong>${escapeHtml(veh.status)}</strong></div>`;
@@ -1128,7 +1207,7 @@
             if (occ.stage !== 'ENCERRADA' && occ.stage !== 'CANCELADA') occ.stage = occ.viaturaIds.length > 0 ? 'EM_MISSAO' : 'AGUARDANDO_DESPACHO';
         }
         async function confirmCancelVehicle() {
-            if (!cancelVehicleContext || !currentOperator) return;
+            if (!cancelVehicleContext || !currentOperator || !canOperateRadio()) return;
             const { occId, vehicleId } = cancelVehicleContext, occ = occurrences.find(o => o.id === occId), veh = fleet.find(v => v.id === vehicleId);
             const reason = (document.getElementById('cancel-vehicle-reason').value || '').trim() || 'Cancelada pelo Rádio Operador';
             const actor = `${currentOperator.name} (${currentOperator.registro})`;
@@ -1139,6 +1218,7 @@
             if (occ) await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: occ });
         }
         function openRedirectModal(occId, vehicleId) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('Acesso Negado', 'Apenas Rádio Operador ou ADM.');
             const occ = occurrences.find(o => o.id === occId), veh = fleet.find(v => v.id === vehicleId); if (!occ || !veh) return;
             const targets = occurrences.filter(o => o.id !== occId && (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO') && !isClosingDecision(o.decisao));
             if (targets.length === 0) return showToast('Sem Destino Ativo', 'Não há outra ocorrência aberta.', 'red');
@@ -1150,7 +1230,7 @@
         }
         function closeRedirectModal() { redirectContext = null; const m = document.getElementById('redirect-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         async function confirmRedirectVehicle() {
-            if (!redirectContext || !currentOperator) return;
+            if (!redirectContext || !currentOperator || !canOperateRadio()) return;
             const { occId, vehicleId } = redirectContext, targetId = document.getElementById('redirect-target-occ').value;
             const sourceOcc = occurrences.find(o => o.id === occId), targetOcc = occurrences.find(o => o.id === targetId), veh = fleet.find(v => v.id === vehicleId);
             if (!veh || !targetOcc) return;
@@ -1166,7 +1246,7 @@
             await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: targetOcc });
         }
         async function advanceVehicleMission(vehicleId) {
-            if (!currentOperator || busyVehicles.has(vehicleId)) return;
+            if (!currentOperator || !canOperateRadio() || busyVehicles.has(vehicleId)) return;
             const veh = fleet.find(v => v.id === vehicleId); if (!veh) return;
             busyVehicles.add(vehicleId); renderRadioAndFleet();
             try {
@@ -1266,7 +1346,7 @@
         function renderMedicalSelects() { const cidDl = document.getElementById('cid-datalist'), destDl = document.getElementById('destination-datalist'); if (cidDl) cidDl.innerHTML = cids.filter(c => c.active !== false).map(c => `<option value="${escapeHtml(`${c.code} - ${c.description}`)}"></option>`).join(''); if (destDl) destDl.innerHTML = destinations.filter(d => d.active !== false).map(d => `<option value="${escapeHtml(d.name)}" label="${escapeHtml(d.municipality ? `${d.name} (${d.municipality})` : d.name)}"></option>`).join(''); }
         function getRiskBadge(r) { return ({ Vermelho: 'bg-red-600 text-white border-red-400', Amarelo: 'bg-amber-500 text-slate-950 border-amber-300', Verde: 'bg-emerald-500 text-slate-950 border-emerald-300', Azul: 'bg-sky-500 text-slate-950 border-sky-300' })[r] || 'bg-slate-600 text-white border-slate-500'; }
         function renderTopStats() { document.getElementById('badge-medico').textContent = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length; document.getElementById('badge-radio').textContent = occurrences.filter(o => (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO') && !isClosingDecision(o.decisao)).length; document.getElementById('tarm-queue-count').textContent = `${occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length} na fila`; document.getElementById('header-active-bases-count').textContent = `${fleet.filter(v => v.active).length} Bases Ativas`; }
-        function renderTarmQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); document.getElementById('tarm-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Nenhum chamado aguardando triagem médica.</div>' : waiting.map(occ => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5"><div class="flex justify-between items-center gap-2 mb-1"><span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(occ.id)}</span><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span><span class="font-mono text-[11px]" data-timer-start="${occ.createdAt}">${formatDuration(Date.now() - Number(occ.createdAt))}</span></div></div><p class="text-xs font-bold">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-200 truncate">Queixa: ${escapeHtml(occ.queixa || '---')}</p><p class="text-[11px] text-indigo-300 font-semibold">Origem: ${escapeHtml(occ.origem || 'Domicílio')}</p><p class="text-[11px] text-slate-400">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p><p class="text-[11px] text-amber-300">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</p><div class="mt-2 flex justify-end"><button type="button" onclick="switchTab('medico'); selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="text-xs font-bold text-samu-orange hover:underline">Abrir na Regulação →</button></div></div>`).join(''); }
+        function renderTarmQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); const linkLabel = isTarmConsultaMode() ? 'Abrir na Regulação (Consulta) →' : 'Abrir na Regulação →'; document.getElementById('tarm-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Nenhum chamado aguardando triagem médica.</div>' : waiting.map(occ => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5"><div class="flex justify-between items-center gap-2 mb-1"><span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(occ.id)}</span><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span><span class="font-mono text-[11px]" data-timer-start="${occ.createdAt}">${formatDuration(Date.now() - Number(occ.createdAt))}</span></div></div><p class="text-xs font-bold">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-200 truncate">Queixa: ${escapeHtml(occ.queixa || '---')}</p><p class="text-[11px] text-indigo-300 font-semibold">Origem: ${escapeHtml(occ.origem || 'Domicílio')}</p><p class="text-[11px] text-slate-400">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p><p class="text-[11px] text-amber-300">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</p><div class="mt-2 flex justify-end"><button type="button" onclick="switchTab('medico'); selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="text-xs font-bold text-samu-orange hover:underline">${linkLabel}</button></div></div>`).join(''); }
         function renderMedicoQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); document.getElementById('medico-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Fila zerada.</div>' : waiting.map(occ => `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3.5 rounded-xl border ${occ.id === selectedMedicoOccId ? 'bg-samu-orange/15 border-samu-orange' : 'bg-slate-950 border-slate-800'}"><div class="flex justify-between items-center gap-2 text-xs font-bold mb-1"><span>${escapeHtml(occ.id)}</span><span class="px-1.5 py-0.5 rounded text-[10px] border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span></div><p class="text-xs font-bold truncate">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-200 truncate">${escapeHtml(occ.queixa || occ.municipio)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p></button>`).join(''); }
         function renderStaffTable() { document.getElementById('staff-count-badge').textContent = `${users.length}`; document.getElementById('staff-table-body').innerHTML = users.map(u => `<tr><td class="py-2 px-3 font-bold">${escapeHtml(u.name)}</td><td class="py-2 px-3">${escapeHtml(getRoleLabel(u.role))}</td><td class="py-2 px-3 font-mono">${escapeHtml(u.username)}</td><td class="py-2 px-3">${escapeHtml(u.turno)}</td><td class="py-2 px-3">${u.active ? 'Ativo' : 'Inativo'}</td><td class="py-2 px-3"><button type="button" onclick="editStaff('${escapeHtml(u.id)}')" class="px-2 py-1 rounded bg-blue-600 text-white font-bold">Editar</button></td></tr>`).join(''); }
         function renderBasesManagement() { document.getElementById('bases-total-badge').textContent = `${fleet.length}`; document.getElementById('bases-management-list').innerHTML = fleet.map(b => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-bold">${escapeHtml(b.base)} • ${escapeHtml(b.name)}</div><div class="text-xs font-mono text-slate-400">CNES ${escapeHtml(b.cnes)} • ${escapeHtml(b.municipio)} • ${escapeHtml(b.status)}</div></div><div class="flex gap-2"><button type="button" onclick="editBase('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-blue-600 text-white text-xs font-bold">Editar</button><button type="button" onclick="toggleBaseActive('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-slate-700 text-white text-xs font-bold">${b.active ? 'Desativar' : 'Ativar'}</button></div></div>`).join(''); }
@@ -1286,7 +1366,7 @@
             document.getElementById('bpa-table-body').innerHTML = occurrences.length === 0 ? '<tr><td colspan="9" class="py-8 text-center text-slate-500">Nenhuma ocorrência.</td></tr>' : occurrences.map(o => `<tr><td class="py-2 px-3 font-mono font-bold">${escapeHtml(o.id)}</td><td class="py-2 px-3 font-mono">${formatTime(o.createdAt)}</td><td class="py-2 px-3">${escapeHtml(o.municipio)}</td><td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 text-[10px] font-semibold mr-1">${escapeHtml(o.origem || 'Domicílio')}</span><strong>${escapeHtml(o.nome)}</strong><div class="text-[11px] text-slate-400">${escapeHtml(o.motivo || 'Clínico')} • ${escapeHtml(o.queixa || '')}</div><div class="text-[11px] text-slate-500">${escapeHtml(formatFullAddress(o))} • Ref: ${escapeHtml(o.referencia || '---')}</div></td><td class="py-2 px-3">${escapeHtml(o.risco || '---')}</td><td class="py-2 px-3 font-mono">${escapeHtml(o.cid || '---')}</td><td class="py-2 px-3">${escapeHtml((o.viaturaIds || []).join(', ') || '---')}</td><td class="py-2 px-3 text-[10px]">${escapeHtml(o.tarmOperator || '---')}</td><td class="py-2 px-3">${escapeHtml(o.stage)}${o.cancelReason ? `<div class="text-[10px] text-red-400">${escapeHtml(o.cancelReason)}</div>` : ''}</td></tr>`).join('');
         }
         function exportData(format) { const blob = new Blob([format === 'json' ? JSON.stringify(occurrences, null, 2) : '\uFEFFProtocolo;Municipio;Origem;Motivo;Queixa;Endereco;Referencia;Paciente;Status;MotivoCancelamento\n' + occurrences.map(o => [o.id, o.municipio, o.origem || 'Domicílio', o.motivo || '', o.queixa || '', formatFullAddress(o), o.referencia || '', o.nome, o.stage, o.cancelReason || ''].join(';')).join('\n')], { type: 'text/plain;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `BPA_SAMU_SOUSA_${Date.now()}.${format}`; a.click(); }
-        function renderAll() { renderMunicipalitySelect(); renderMedicalSelects(); renderTopStats(); renderTarmQueue(); renderMedicoQueue(); renderRadioAndFleet(); renderStaffTable(); renderBasesManagement(); renderMunicipalitiesManagement(); renderCidsManagement(); renderDestinationsManagement(); renderIndicators(); }
+        function renderAll() { renderMunicipalitySelect(); renderMedicalSelects(); renderTopStats(); renderTarmQueue(); renderMedicoQueue(); renderRadioAndFleet(); renderStaffTable(); renderBasesManagement(); renderMunicipalitiesManagement(); renderCidsManagement(); renderDestinationsManagement(); renderIndicators(); applyMedicalFormPermissions(); }
         if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`).catch(() => {}));
         window.onload = async function () { applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark'); renderEmblems(); document.getElementById('base-cnes').value = generateUniqueCnes(); renderAll(); updateClockAndTimers(); setInterval(updateClockAndTimers, 1000); if (currentOperator) activateAuthenticatedSession(); else document.getElementById('login-screen').classList.remove('hidden'); await syncFromServer(false); setInterval(() => { if (!document.hidden && pendingMutationCount === 0) syncFromServer(false); }, 10000); };
     </script>
