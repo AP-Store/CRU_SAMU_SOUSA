@@ -178,14 +178,32 @@
                     <button type="button" onclick="fillMockCall()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-amber-700 dark:text-amber-400 border border-slate-300 dark:border-slate-700 font-semibold"><i class="fa-solid fa-wand-magic-sparkles"></i> Simular Ligação</button>
                 </div>
                 <form id="form-tarm" onsubmit="handleCreateOccurrence(event)" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div><label class="block text-xs font-semibold mb-1">Telefone Solicitante *</label><input type="text" id="tarm-telefone" required placeholder="(83) 99999-0000" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm font-mono outline-none"></div>
                         <div><label class="block text-xs font-semibold mb-1">Nome do Solicitante *</label><input type="text" id="tarm-solicitante" required placeholder="Ex: Maria da Silva (Esposa)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Nome do Paciente *</label><input type="text" id="tarm-nome" required placeholder="Ex: José da Silva" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <div><label class="block text-xs font-semibold mb-1">Idade Aproximada</label><input type="text" id="tarm-idade" placeholder="Ex: 58 anos" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></div>
-                        <div><label class="block text-xs font-semibold mb-1">Sexo Biológico</label><select id="tarm-sexo" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="M">Masculino</option><option value="F">Feminino</option><option value="I">Não Informado</option></select></div>
+
+                    <!-- PACIENTES (PRINCIPAL + MÚLTIPLAS VÍTIMAS + SEM IDENTIFICAÇÃO) -->
+                    <div class="bg-slate-50 dark:bg-slate-950/90 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-amber-400"><i class="fa-solid fa-users-medical mr-1"></i>Paciente(s) da Ocorrência</span>
+                                <span id="tarm-patients-count" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-800 text-slate-200">1 VÍTIMA</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-amber-300 select-none">
+                                    <input type="checkbox" id="tarm-sem-nome" onchange="toggleTarmUnknownPatient()" class="w-4 h-4 accent-samu-orange rounded">
+                                    <span>Sem nome / Via pública</span>
+                                </label>
+                                <button type="button" onclick="addTarmPatientRow()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-user-plus"></i><span>Acrescentar paciente</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="tarm-patients-list" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div><div class="flex items-center justify-between mb-1"><label class="text-xs font-semibold">Município *</label><button type="button" onclick="openAdmSubtabAndFocus('municipalities')" class="text-[11px] font-bold text-samu-orange hover:underline">+ Cadastrar</button></div><select id="tarm-municipio" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"></select></div>
                         <div><label class="block text-xs font-semibold mb-1">Origem da Solicitação *</label><select id="tarm-origem" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="Domicílio">Domicílio</option><option value="Hospital / UPA">Hospital / UPA</option><option value="Via Pública">Via Pública</option><option value="Escola / Creche">Escola / Creche</option><option value="UBS / PSF">UBS / PSF</option><option value="Estabelecimento Comercial">Estabelecimento Comercial</option><option value="Indústria / Obra">Indústria / Obra</option><option value="Transporte / Rodovia">Transporte / Rodovia</option><option value="Instituição / ILPI">Instituição / ILPI</option><option value="Outros">Outros</option></select></div>
                     </div>
@@ -250,10 +268,10 @@
                             <div class="text-xs font-mono">Fila: <span id="med-wait-timer" class="text-amber-400 font-bold">00:00</span></div>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                            <div><p id="med-paciente" class="text-sm font-bold">---</p><p id="med-solicitante" class="text-amber-300 font-bold mt-0.5">---</p><div id="med-telefone-row" class="flex flex-wrap items-center gap-1.5 mt-1"><span id="med-telefone" class="font-mono text-slate-400">---</span><span id="med-contact-actions" class="inline-flex items-center gap-1.5"></span></div></div>
-                            <div><p id="med-endereco" class="text-sm font-semibold">---</p><p id="med-referencia" class="text-amber-400 font-semibold mt-0.5">---</p></div>
+                            <div class="min-w-0"><p id="med-paciente" class="text-sm font-bold break-words">---</p><div id="med-pacientes-extra" class="mt-1.5 space-y-1"></div><p id="med-solicitante" class="text-amber-300 font-bold mt-1.5">---</p><div id="med-telefone-row" class="flex flex-wrap items-center gap-1.5 mt-1"><span id="med-telefone" class="font-mono text-slate-400">---</span><span id="med-contact-actions" class="inline-flex items-center gap-1.5"></span></div></div>
+                            <div class="min-w-0"><p id="med-endereco" class="text-sm font-semibold break-words">---</p><p id="med-referencia" class="text-amber-400 font-semibold mt-0.5 break-words">---</p></div>
                         </div>
-                        <div><div class="flex justify-between text-xs text-slate-400"><span>Relato / Motivo TARM:</span><span id="med-tarm-author" class="font-mono">---</span></div><p id="med-queixa-tarm" class="text-sm bg-amber-950/20 border border-amber-900/40 rounded-lg p-2.5 mt-1">---</p></div>
+                        <div><div class="flex justify-between text-xs text-slate-400"><span>Relato / Motivo TARM:</span><span id="med-tarm-author" class="font-mono">---</span></div><p id="med-queixa-tarm" class="text-sm bg-amber-950/20 border border-amber-900/40 rounded-lg p-2.5 mt-1 break-words">---</p></div>
                     </div>
 
                     <div id="medico-clinical-fields" class="space-y-5">
@@ -393,7 +411,7 @@
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
                 <h3 class="text-sm font-bold uppercase mb-4">Auditoria</h3>
-                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2.5 px-3">Protocolo</th><th class="py-2.5 px-3">Hora</th><th class="py-2.5 px-3">Município</th><th class="py-2.5 px-3">Origem / Paciente / Endereço / Queixa</th><th class="py-2.5 px-3">Risco</th><th class="py-2.5 px-3">CID-10</th><th class="py-2.5 px-3">Viatura(s)</th><th class="py-2.5 px-3">Equipe</th><th class="py-2.5 px-3">Status</th></tr></thead><tbody id="bpa-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody></table></div>
+                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400"><th class="py-2.5 px-3">Protocolo</th><th class="py-2.5 px-3">Hora</th><th class="py-2.5 px-3">Município</th><th class="py-2.5 px-3">Origem / Paciente(s) / Endereço / Queixa</th><th class="py-2.5 px-3">Risco</th><th class="py-2.5 px-3">CID-10</th><th class="py-2.5 px-3">Viatura(s)</th><th class="py-2.5 px-3">Equipe</th><th class="py-2.5 px-3">Status</th></tr></thead><tbody id="bpa-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody></table></div>
             </div>
         </section>
 
@@ -526,11 +544,11 @@
     <div id="radio-detail-modal" class="ops-uppercase fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-walkie-talkie text-samu-orange"></i>
-                    <h3 id="radio-detail-title" class="text-base font-bold text-white">Detalhes da Ocorrência</h3>
+                <div class="flex items-center gap-2 min-w-0">
+                    <i class="fa-solid fa-walkie-talkie text-samu-orange shrink-0"></i>
+                    <h3 id="radio-detail-title" class="text-base font-bold text-white truncate">Detalhes da Ocorrência</h3>
                 </div>
-                <button type="button" onclick="closeRadioDetailModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <button type="button" onclick="closeRadioDetailModal()" class="text-slate-400 hover:text-white shrink-0"><i class="fa-solid fa-xmark text-lg"></i></button>
             </div>
             <div id="radio-detail-body" class="space-y-3 text-xs"></div>
             <div id="radio-detail-actions" class="pt-3 border-t border-slate-800 flex flex-wrap justify-end gap-2"></div>
@@ -538,7 +556,7 @@
     </div>
 
     <div id="support-agency-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between border-b border-slate-800 pb-3 mb-4">
                 <h3 class="text-base font-bold text-amber-400"><i class="fa-solid fa-shield-halved mr-1.5"></i>Acionar Apoio Externo</h3>
                 <button type="button" onclick="closeSupportAgencyModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -566,7 +584,7 @@
     </div>
 
     <div id="cancel-occurrence-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between border-b border-slate-800 pb-3 mb-4">
                 <h3 class="text-base font-bold text-red-400"><i class="fa-solid fa-ban mr-1.5"></i>Cancelar Ocorrência</h3>
                 <button type="button" onclick="closeCancelOccurrenceModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -586,7 +604,7 @@
     </div>
 
     <div id="fleet-status-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between border-b border-slate-800 pb-3 mb-4">
                 <h3 id="fleet-status-modal-title" class="text-base font-bold text-amber-400">Registrar Motivo do Status</h3>
                 <button type="button" onclick="closeFleetStatusModal()"><i class="fa-solid fa-xmark"></i></button>
@@ -606,7 +624,7 @@
     </div>
 
     <div id="dispatch-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between border-b border-slate-800 pb-3 mb-4"><h3 class="text-base font-bold">Despachar Viatura(s) (QTI)</h3><button type="button" onclick="closeDispatchModal()"><i class="fa-solid fa-xmark"></i></button></div>
             <div id="dispatch-modal-info" class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1 mb-4"></div>
             <div id="dispatch-vehicle-list" class="space-y-2 max-h-64 overflow-y-auto mb-5"></div>
@@ -615,7 +633,7 @@
     </div>
 
     <div id="redirect-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between border-b border-slate-800 pb-3 mb-4"><h3 class="text-base font-bold text-sky-400">Redirecionar Viatura em Deslocamento</h3><button type="button" onclick="closeRedirectModal()"><i class="fa-solid fa-xmark"></i></button></div>
             <div id="redirect-modal-info" class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1 mb-4"></div>
             <div class="mb-4"><label class="block text-xs font-bold mb-1.5">Ocorrência de Destino *</label><select id="redirect-target-occ" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs"></select></div>
@@ -625,7 +643,7 @@
     </div>
 
     <div id="cancel-vehicle-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between border-b border-slate-800 pb-3 mb-4"><h3 class="text-base font-bold text-red-400">Cancelar Acionamento de Viatura</h3><button type="button" onclick="closeCancelVehicleModal()"><i class="fa-solid fa-xmark"></i></button></div>
             <div id="cancel-vehicle-info" class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1 mb-4"></div>
             <div class="mb-5"><label class="block text-xs font-bold mb-1.5">Motivo</label><input type="text" id="cancel-vehicle-reason" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs"></div>
@@ -634,7 +652,7 @@
     </div>
 
     <div id="confirm-modal" class="ops-uppercase fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 id="confirm-modal-title" class="text-base font-bold mb-2">Confirmar Ação</h3>
             <p id="confirm-modal-message" class="text-sm text-slate-300 mb-5"></p>
             <div class="flex justify-end gap-2.5"><button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-xs font-bold">Cancelar</button><button type="button" id="confirm-modal-action-btn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Confirmar</button></div>
@@ -655,10 +673,134 @@
         let pendingSupportOccId = null;
         let pendingCancelOccId = null;
         let activeRadioDetailOccId = null;
+        let tarmPatientsDraft = [{ nome: '', idade: '', sexo: 'M', desconhecido: false }];
 
         function isClosingDecision(d) { const v = String(d || '').trim(); return CLOSING_DECISIONS.has(v) || v.includes('(Encerrar)'); }
         function escapeHtml(v) { return String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
         function toUpperOps(v) { return String(v || '').toLocaleUpperCase('pt-BR'); }
+
+        function normalizePatientsList(rawPatients, fallbackName, fallbackAge, fallbackSex) {
+            let list = [];
+            if (Array.isArray(rawPatients)) list = rawPatients;
+            else if (typeof rawPatients === 'string' && rawPatients.trim()) {
+                try { const p = JSON.parse(rawPatients); if (Array.isArray(p)) list = p; } catch (_) {}
+            }
+            const cleaned = list
+                .map((p, idx) => ({
+                    nome: toUpperOps(String((p && (p.nome || p.name)) || '').trim() || `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)`),
+                    idade: toUpperOps(String((p && p.idade) || '').trim() || 'NÃO INF.'),
+                    sexo: toUpperOps(String((p && p.sexo) || 'I').trim() || 'I'),
+                    desconhecido: Boolean(p && p.desconhecido)
+                }))
+                .filter(p => p.nome);
+            if (cleaned.length > 0) return cleaned;
+            const nome = toUpperOps(String(fallbackName || '').trim() || 'PACIENTE DESCONHECIDO');
+            return [{ nome, idade: toUpperOps(String(fallbackAge || '').trim() || 'NÃO INF.'), sexo: toUpperOps(String(fallbackSex || 'I').trim() || 'I'), desconhecido: nome.includes('DESCONHECIDO') || nome.includes('SEM IDENTIFICAÇÃO') }];
+        }
+
+        function formatPatientsSummary(occ) {
+            const list = normalizePatientsList(occ.pacientes, occ.nome, occ.idade, occ.sexo);
+            if (list.length === 1) return list[0].nome;
+            return `${list[0].nome} (+${list.length - 1} PACIENTE${list.length - 1 > 1 ? 'S' : ''})`;
+        }
+
+        function renderTarmPatientsUI() {
+            const container = document.getElementById('tarm-patients-list');
+            const badge = document.getElementById('tarm-patients-count');
+            const semNomeChk = document.getElementById('tarm-sem-nome');
+            if (!container) return;
+            if (!Array.isArray(tarmPatientsDraft) || tarmPatientsDraft.length === 0) {
+                tarmPatientsDraft = [{ nome: '', idade: '', sexo: 'M', desconhecido: false }];
+            }
+            if (semNomeChk) {
+                semNomeChk.checked = tarmPatientsDraft.every(p => Boolean(p.desconhecido));
+            }
+            if (badge) {
+                const n = tarmPatientsDraft.length;
+                badge.textContent = n === 1 ? '1 VÍTIMA' : `${n} VÍTIMAS`;
+            }
+            container.innerHTML = tarmPatientsDraft.map((p, idx) => {
+                const isUnknown = Boolean(p.desconhecido);
+                const placeholder = isUnknown ? `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)` : (idx === 0 ? 'Ex: José da Silva' : `Nome do paciente ${idx + 1}`);
+                const displayVal = isUnknown ? (p.nome || `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)`) : (p.nome || '');
+                return `<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-mono font-bold text-samu-orange">PACIENTE ${String(idx + 1).padStart(2, '0')}</span>
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-[11px] text-amber-300 cursor-pointer select-none">
+                                <input type="checkbox" ${isUnknown ? 'checked' : ''} onchange="toggleSinglePatientUnknown(${idx}, this.checked)" class="w-3.5 h-3.5 accent-samu-orange">
+                                <span>Sem nome</span>
+                            </label>
+                            ${tarmPatientsDraft.length > 1 ? `<button type="button" onclick="removeTarmPatientRow(${idx})" class="px-2 py-0.5 rounded bg-red-950/70 hover:bg-red-700 text-red-200 text-[10px] font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-6">
+                            <input type="text" value="${escapeHtml(displayVal)}" ${isUnknown ? 'readonly' : ''} ${idx === 0 && !isUnknown ? 'required' : ''} oninput="updateTarmPatientField(${idx}, 'nome', this.value)" placeholder="${escapeHtml(placeholder)}" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm outline-none ${isUnknown ? 'text-amber-300 font-semibold opacity-80' : ''}">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <input type="text" value="${escapeHtml(p.idade || '')}" oninput="updateTarmPatientField(${idx}, 'idade', this.value)" placeholder="Idade (ex: 45 anos)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm outline-none">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <select onchange="updateTarmPatientField(${idx}, 'sexo', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm outline-none">
+                                <option value="M" ${p.sexo === 'M' ? 'selected' : ''}>Masculino</option>
+                                <option value="F" ${p.sexo === 'F' ? 'selected' : ''}>Feminino</option>
+                                <option value="I" ${p.sexo === 'I' ? 'selected' : ''}>Não Informado</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function addTarmPatientRow() {
+            const idx = tarmPatientsDraft.length;
+            const globalUnknown = Boolean(document.getElementById('tarm-sem-nome')?.checked);
+            tarmPatientsDraft.push({
+                nome: globalUnknown ? `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)` : '',
+                idade: '',
+                sexo: 'I',
+                desconhecido: globalUnknown
+            });
+            renderTarmPatientsUI();
+        }
+
+        function removeTarmPatientRow(idx) {
+            if (tarmPatientsDraft.length <= 1) return;
+            tarmPatientsDraft.splice(idx, 1);
+            renderTarmPatientsUI();
+        }
+
+        function updateTarmPatientField(idx, field, val) {
+            if (!tarmPatientsDraft[idx]) return;
+            tarmPatientsDraft[idx][field] = field === 'sexo' ? val : toUpperOps(val);
+        }
+
+        function toggleSinglePatientUnknown(idx, checked) {
+            if (!tarmPatientsDraft[idx]) return;
+            tarmPatientsDraft[idx].desconhecido = Boolean(checked);
+            if (checked) {
+                tarmPatientsDraft[idx].nome = `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)`;
+            } else if (/^VÍTIMA \d+ \(SEM IDENTIFICAÇÃO\)$/i.test(tarmPatientsDraft[idx].nome || '')) {
+                tarmPatientsDraft[idx].nome = '';
+            }
+            renderTarmPatientsUI();
+        }
+
+        function toggleTarmUnknownPatient() {
+            const checked = Boolean(document.getElementById('tarm-sem-nome')?.checked);
+            tarmPatientsDraft = tarmPatientsDraft.map((p, idx) => ({
+                nome: checked ? `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)` : (/^VÍTIMA \d+ \(SEM IDENTIFICAÇÃO\)$/i.test(p.nome || '') ? '' : p.nome),
+                idade: p.idade || '',
+                sexo: p.sexo || 'I',
+                desconhecido: checked
+            }));
+            if (checked) {
+                const origemEl = document.getElementById('tarm-origem');
+                if (origemEl && origemEl.value === 'Domicílio') origemEl.value = 'Via Pública';
+            }
+            renderTarmPatientsUI();
+        }
 
         function buildContactActionsHtml(phone, label = 'SOLICITANTE') {
             const digits = String(phone || '').replace(/\D+/g, '');
@@ -806,10 +948,15 @@
             let clinicalNotes = [];
             if (Array.isArray(raw.clinicalNotes)) clinicalNotes = raw.clinicalNotes;
             else if (raw.clinicalNotesJson) { try { const p = JSON.parse(raw.clinicalNotesJson); if (Array.isArray(p)) clinicalNotes = p; } catch (_) {} }
+            const pacientes = normalizePatientsList(raw.pacientes || raw.pacientesJson, raw.nome, raw.idade, raw.sexo);
             return Object.assign({}, raw, {
                 origem,
                 solicitante: extractSolicitante(raw),
                 telefone: String(raw.telefone || '').trim(),
+                nome: pacientes[0].nome,
+                idade: pacientes[0].idade,
+                sexo: pacientes[0].sexo,
+                pacientes,
                 logradouro, bairro, referencia, endereco,
                 motivo: String(raw.motivo || 'Clínico').trim(),
                 queixa: String(raw.queixa || '').trim(),
@@ -835,6 +982,7 @@
                 } else if (loc) {
                     merged.set(String(srv.id), Object.assign({}, srv, {
                         solicitante: srv.solicitante || loc.solicitante,
+                        pacientes: (srv.pacientes && srv.pacientes.length > 1) ? srv.pacientes : (loc.pacientes || srv.pacientes),
                         supportAgencies: srv.supportAgencies.length ? srv.supportAgencies : loc.supportAgencies,
                         clinicalNotes: srv.clinicalNotes.length ? srv.clinicalNotes : loc.clinicalNotes,
                         cancelReason: srv.cancelReason || loc.cancelReason,
@@ -1004,7 +1152,8 @@
             const bodyPayload = Object.assign({}, payload);
             if (bodyPayload.action === 'SAVE_OCCURRENCE' && bodyPayload.occurrence) {
                 const sol = extractSolicitante(bodyPayload.occurrence);
-                bodyPayload.occurrence = Object.assign({}, bodyPayload.occurrence, { solicitante: sol, nomeSolicitante: sol, solicitante_nome: sol });
+                const pacientes = normalizePatientsList(bodyPayload.occurrence.pacientes, bodyPayload.occurrence.nome, bodyPayload.occurrence.idade, bodyPayload.occurrence.sexo);
+                bodyPayload.occurrence = Object.assign({}, bodyPayload.occurrence, { solicitante: sol, nomeSolicitante: sol, solicitante_nome: sol, pacientes, pacientesJson: JSON.stringify(pacientes) });
             }
             pendingMutationCount++; setSyncIndicator('syncing', 'Enviando...');
             try {
@@ -1080,10 +1229,15 @@
         }
         function openAdmSubtabAndFocus(sub) { if (!currentOperator || currentOperator.role !== 'ADMIN') return showToast('Acesso Restrito', 'Apenas ADM.', 'red'); switchTab('adm'); switchAdmSubtab(sub); }
         function fillMockCall() {
-            document.getElementById('tarm-telefone').value = '(83) 99923-4410'; document.getElementById('tarm-solicitante').value = 'Maria de Fátima (Esposa)'; document.getElementById('tarm-nome').value = 'Raimundo Nonato da Silva';
-            document.getElementById('tarm-idade').value = '68 anos'; document.getElementById('tarm-sexo').value = 'M'; document.getElementById('tarm-municipio').value = 'Sousa'; document.getElementById('tarm-origem').value = 'Domicílio';
+            document.getElementById('tarm-telefone').value = '(83) 99923-4410'; document.getElementById('tarm-solicitante').value = 'Maria de Fátima (Esposa)';
+            tarmPatientsDraft = [
+                { nome: 'RAIMUNDO NONATO DA SILVA', idade: '68 ANOS', sexo: 'M', desconhecido: false },
+                { nome: 'VÍTIMA 02 (SEM IDENTIFICAÇÃO)', idade: 'NÃO INF.', sexo: 'I', desconhecido: true }
+            ];
+            renderTarmPatientsUI();
+            document.getElementById('tarm-municipio').value = 'Sousa'; document.getElementById('tarm-origem').value = 'Via Pública';
             document.getElementById('tarm-logradouro').value = 'Rua Principal, 45'; document.getElementById('tarm-bairro').value = 'Distrito de Lagoa dos Estrelas'; document.getElementById('tarm-referencia').value = 'Em frente à Quadra de Esportes';
-            document.getElementById('tarm-queixa').value = 'Queda de moto com dor torácica e escoriações.';
+            document.getElementById('tarm-queixa').value = 'Colisão de moto com 2 vítimas, dor torácica e escoriações.';
         }
         async function handleCreateOccurrence(e) {
             e.preventDefault(); if (!currentOperator) return;
@@ -1094,22 +1248,28 @@
             const bairro = toUpperOps(document.getElementById('tarm-bairro').value.trim());
             const referencia = toUpperOps(document.getElementById('tarm-referencia').value.trim());
             const solicitante = toUpperOps(document.getElementById('tarm-solicitante').value.trim());
-            const nome = toUpperOps(document.getElementById('tarm-nome').value.trim());
+            const pacientes = tarmPatientsDraft.map((p, idx) => {
+                const isUnknown = Boolean(p.desconhecido) || !String(p.nome || '').trim();
+                const nome = toUpperOps(String(p.nome || '').trim() || `VÍTIMA ${String(idx + 1).padStart(2, '0')} (SEM IDENTIFICAÇÃO)`);
+                return { nome, idade: toUpperOps(String(p.idade || '').trim() || 'NÃO INF.'), sexo: toUpperOps(p.sexo || 'I'), desconhecido: isUnknown };
+            });
+            const principal = pacientes[0];
             const queixa = toUpperOps(document.getElementById('tarm-queixa').value.trim());
             const newOcc = normalizeOccurrence({
                 id: occId, createdAt: now.getTime(), updatedAt: now.getTime(),
                 telefone: document.getElementById('tarm-telefone').value.trim(),
-                solicitante, nome,
-                idade: toUpperOps(document.getElementById('tarm-idade').value.trim() || 'NÃO INF.'),
-                sexo: document.getElementById('tarm-sexo').value,
+                solicitante, nome: principal.nome, idade: principal.idade, sexo: principal.sexo, pacientes,
                 municipio: toUpperOps(document.getElementById('tarm-municipio').value),
                 origem: toUpperOps(origem), logradouro, bairro, referencia, endereco: `${logradouro} • ${bairro}`, motivo: toUpperOps(motivo),
                 queixa, stage: 'AGUARDANDO_MEDICO',
                 tarmOperator: toUpperOps(`${currentOperator.name} (${currentOperator.registro})`),
                 viaturaIds: [], supportAgencies: [], clinicalNotes: [], dispatchHistory: []
             });
-            occurrences.unshift(newOcc); saveAllState(); document.getElementById('form-tarm').reset(); renderMunicipalitySelect();
-            playTone('new_call'); showToast('Enviado ao Médico', `${occId} na fila de Regulação Médica.`, 'orange'); renderAll();
+            occurrences.unshift(newOcc); saveAllState();
+            document.getElementById('form-tarm').reset();
+            tarmPatientsDraft = [{ nome: '', idade: '', sexo: 'M', desconhecido: false }];
+            renderMunicipalitySelect(); renderTarmPatientsUI();
+            playTone('new_call'); showToast('Enviado ao Médico', `${occId} (${pacientes.length} paciente${pacientes.length > 1 ? 's' : ''}) na fila.`, 'orange'); renderAll();
             await postToServer({ action: 'SAVE_OCCURRENCE', actor: `${currentOperator.name} (${currentOperator.registro})`, occurrence: newOcc });
         }
 
@@ -1134,12 +1294,19 @@
 
         function selectOccurrenceForDoctor(id) {
             selectedMedicoOccId = id; const occ = occurrences.find(o => o.id === id); if (!occ) return;
+            const pacientes = normalizePatientsList(occ.pacientes, occ.nome, occ.idade, occ.sexo);
             document.getElementById('medico-empty-state').classList.add('hidden'); document.getElementById('form-medico').classList.remove('hidden');
             document.getElementById('med-proto').textContent = toUpperOps(occ.id);
             const medMotivo = document.getElementById('med-motivo');
             medMotivo.textContent = toUpperOps(occ.motivo); medMotivo.className = `px-2.5 py-1 rounded text-xs font-bold border ${getMotivoBadgeStyle(occ.motivo)}`;
             document.getElementById('med-origem').textContent = toUpperOps(occ.origem || 'DOMICÍLIO'); document.getElementById('med-municipio').textContent = toUpperOps(occ.municipio);
-            document.getElementById('med-paciente').textContent = toUpperOps(`PACIENTE: ${occ.nome} (${occ.idade} • SEXO: ${occ.sexo})`);
+            document.getElementById('med-paciente').textContent = toUpperOps(`PACIENTE 01: ${pacientes[0].nome} (${pacientes[0].idade} • SEXO: ${pacientes[0].sexo})`);
+            const extraEl = document.getElementById('med-pacientes-extra');
+            if (extraEl) {
+                extraEl.innerHTML = pacientes.length > 1
+                    ? pacientes.slice(1).map((p, i) => `<div class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] text-sky-200 font-semibold">PACIENTE ${String(i + 2).padStart(2, '0')}: ${escapeHtml(p.nome)} (${escapeHtml(p.idade)} • ${escapeHtml(p.sexo)})</div>`).join('')
+                    : '';
+            }
             const solText = extractSolicitante(occ) || 'NÃO INFORMADO';
             document.getElementById('med-solicitante').textContent = toUpperOps(`SOLICITANTE: ${solText}`);
             document.getElementById('med-telefone').textContent = toUpperOps(`TEL: ${occ.telefone || '---'}`);
@@ -1321,7 +1488,7 @@
                         <span class="font-mono text-[11px] font-bold text-white">${escapeHtml(occ.id)}</span>
                         <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isPostBase ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'}">${isPostBase ? 'PÓS-BASE • FECHAR' : 'EM RÁDIO'}</span>
                     </div>
-                    <p class="text-xs font-bold text-white truncate">${escapeHtml(occ.nome)}</p>
+                    <p class="text-xs font-bold text-white truncate">${escapeHtml(formatPatientsSummary(occ))}</p>
                     <p class="text-[10px] font-mono text-amber-300 truncate mt-0.5">${escapeHtml(toUpperOps(vtrSummary))}</p>
                     <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5">
                         <span>${escapeHtml(occ.municipio)}</span>
@@ -1362,6 +1529,7 @@
             if (!canOperateRadio()) return blockUnauthorizedAction('ACESSO NEGADO', 'APENAS RÁDIO OPERADOR OU ADM.');
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             activeRadioDetailOccId = occId;
+            const pacientes = normalizePatientsList(occ.pacientes, occ.nome, occ.idade, occ.sexo);
             const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
             const supports = Array.isArray(occ.supportAgencies) ? occ.supportAgencies : [];
             const mapsUrl = escapeHtml(buildGoogleMapsUrl(occ));
@@ -1370,16 +1538,17 @@
             const contactButtons = buildContactActionsHtml(occ.telefone, solText);
             const missionVeh = fleet.find(v => v.active && !FLEET_MANUAL_STATUSES.includes(v.status) && (v.currentOccId === occ.id || vIds.includes(v.id)));
             const statusBtnLabel = missionVeh ? getNextMissionStepLabel(missionVeh.status) : 'DESPACHAR VTR (QTI)';
+            const patientsHtml = pacientes.map((p, idx) => `<div class="p-2 rounded-lg bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-2"><span class="font-bold text-white">PACIENTE ${String(idx + 1).padStart(2, '0')}: ${escapeHtml(toUpperOps(p.nome))}</span><span class="font-mono text-[11px] text-sky-300">${escapeHtml(toUpperOps(p.idade))} • ${escapeHtml(toUpperOps(p.sexo))}</span></div>`).join('');
 
             document.getElementById('radio-detail-title').textContent = toUpperOps(`OCORRÊNCIA ${occ.id} • ${occ.motivo || 'CLÍNICO'} • ${cityText}`);
             document.getElementById('radio-detail-body').innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
                     <div><span class="text-slate-400">CIDADE / MUNICÍPIO:</span> <strong class="text-amber-300">${escapeHtml(toUpperOps(cityText))}</strong></div>
                     <div><span class="text-slate-400">ORIGEM:</span> <strong class="text-indigo-300">${escapeHtml(toUpperOps(occ.origem || 'DOMICÍLIO'))}</strong></div>
-                    <div><span class="text-slate-400">PACIENTE:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.nome))}</strong> (${escapeHtml(toUpperOps(occ.idade || '---'))} • ${escapeHtml(toUpperOps(occ.sexo || '---'))})</div>
+                    <div class="sm:col-span-2 space-y-1.5"><span class="text-slate-400 block">PACIENTE(S) (${pacientes.length}):</span>${patientsHtml}</div>
                     <div><span class="text-slate-400">SOLICITANTE:</span> <strong class="text-amber-300">${escapeHtml(toUpperOps(solText))}</strong></div>
-                    <div class="sm:col-span-2 flex flex-wrap items-center gap-2"><span class="text-slate-400">TELEFONE:</span> <span class="font-mono text-slate-200">${escapeHtml(toUpperOps(occ.telefone || '---'))}</span>${contactButtons}</div>
                     <div><span class="text-slate-400">STATUS ATUAL:</span> <strong class="text-sky-300">${escapeHtml(toUpperOps(missionVeh ? missionVeh.status : (occ.stage || 'AGUARDANDO_DESPACHO')))}</strong></div>
+                    <div class="sm:col-span-2 flex flex-wrap items-center gap-2"><span class="text-slate-400">TELEFONE:</span> <span class="font-mono text-slate-200">${escapeHtml(toUpperOps(occ.telefone || '---'))}</span>${contactButtons}</div>
                     <div class="sm:col-span-2"><span class="text-slate-400">ENDEREÇO:</span> <strong class="text-white">${escapeHtml(toUpperOps(formatFullAddress(occ)))}</strong> • <span class="text-amber-300">REF: ${escapeHtml(toUpperOps(occ.referencia || '---'))}</span></div>
                     <div class="sm:col-span-2"><span class="text-amber-400 font-bold">MOTIVO / QUEIXA:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.queixa || occ.motivo || '---'))}</strong></div>
                     <div><span class="text-slate-400">RISCO / CID:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.risco || '---'))}</strong> • <span class="font-mono">${escapeHtml(toUpperOps(occ.cid || '---'))}</span>${occ.cidLivre ? ' <span class="text-amber-300 text-[10px]">(LIVRE)</span>' : ''}</div>
@@ -1410,7 +1579,7 @@
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             pendingSupportOccId = occId;
             const solText = extractSolicitante(occ) || 'NÃO INFORMADO';
-            document.getElementById('support-agency-info').innerHTML = `<div class="font-bold text-white">${escapeHtml(toUpperOps(occ.id))} • ${escapeHtml(toUpperOps(occ.motivo))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))} • PACIENTE: ${escapeHtml(toUpperOps(occ.nome))}</div><div class="text-slate-400">${escapeHtml(toUpperOps(formatFullAddress(occ)))} • ${escapeHtml(toUpperOps(occ.municipio))}</div>`;
+            document.getElementById('support-agency-info').innerHTML = `<div class="font-bold text-white">${escapeHtml(toUpperOps(occ.id))} • ${escapeHtml(toUpperOps(occ.motivo))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))} • PACIENTE(S): ${escapeHtml(toUpperOps(formatPatientsSummary(occ)))}</div><div class="text-slate-400">${escapeHtml(toUpperOps(formatFullAddress(occ)))} • ${escapeHtml(toUpperOps(occ.municipio))}</div>`;
             document.getElementById('support-agency-obs').value = '';
             const m = document.getElementById('support-agency-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
@@ -1438,7 +1607,7 @@
             const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
             const vNames = vIds.map(vid => { const veh = fleet.find(v => v.id === vid); return veh ? veh.name : vid; });
             const solText = extractSolicitante(occ) || 'NÃO INFORMADO';
-            document.getElementById('cancel-occurrence-info').innerHTML = `<div class="font-bold text-white">${escapeHtml(toUpperOps(occ.id))} • ${escapeHtml(toUpperOps(occ.motivo))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))} • PACIENTE: ${escapeHtml(toUpperOps(occ.nome))} • ${escapeHtml(toUpperOps(occ.municipio))}</div><div class="text-amber-300">VTRS A LIBERAR: <strong>${vNames.length ? escapeHtml(toUpperOps(vNames.join(', '))) : 'NENHUMA DESPACHADA'}</strong></div>`;
+            document.getElementById('cancel-occurrence-info').innerHTML = `<div class="font-bold text-white">${escapeHtml(toUpperOps(occ.id))} • ${escapeHtml(toUpperOps(occ.motivo))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))} • PACIENTE(S): ${escapeHtml(toUpperOps(formatPatientsSummary(occ)))} • ${escapeHtml(toUpperOps(occ.municipio))}</div><div class="text-amber-300">VTRS A LIBERAR: <strong>${vNames.length ? escapeHtml(toUpperOps(vNames.join(', '))) : 'NENHUMA DESPACHADA'}</strong></div>`;
             document.getElementById('cancel-occurrence-reason').value = '';
             const m = document.getElementById('cancel-occurrence-modal'); m.classList.remove('hidden'); m.classList.add('flex');
             setTimeout(() => document.getElementById('cancel-occurrence-reason').focus(), 40);
@@ -1469,7 +1638,7 @@
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
             const currentIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
             const solText = extractSolicitante(occ) || 'NÃO INFORMADO';
-            document.getElementById('dispatch-modal-info').innerHTML = `<div class="font-bold">${escapeHtml(toUpperOps(occ.id))} • ${escapeHtml(toUpperOps(occ.motivo))} • ${escapeHtml(toUpperOps(occ.municipio))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))} • PACIENTE: ${escapeHtml(toUpperOps(occ.nome))}</div><div>${escapeHtml(toUpperOps(formatFullAddress(occ)))}</div><div class="text-amber-400">REF: ${escapeHtml(toUpperOps(occ.referencia || 'NÃO INFORMADA'))}</div>`;
+            document.getElementById('dispatch-modal-info').innerHTML = `<div class="font-bold">${escapeHtml(toUpperOps(occ.id))} • ${escapeHtml(toUpperOps(occ.motivo))} • ${escapeHtml(toUpperOps(occ.municipio))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))} • PACIENTE(S): ${escapeHtml(toUpperOps(formatPatientsSummary(occ)))}</div><div>${escapeHtml(toUpperOps(formatFullAddress(occ)))}</div><div class="text-amber-400">REF: ${escapeHtml(toUpperOps(occ.referencia || 'NÃO INFORMADA'))}</div>`;
             const available = fleet.filter(v => v.active && v.status === 'Disponível na Base' && !v.currentOccId && !currentIds.includes(v.id));
             document.getElementById('dispatch-vehicle-list').innerHTML = available.length === 0 ? '<p class="text-xs text-red-400">NENHUMA VIATURA DISPONÍVEL NA BASE NO MOMENTO.</p>' : available.map(v => `<label class="w-full p-3 rounded-xl bg-slate-950 border border-emerald-500/40 flex items-center justify-between cursor-pointer gap-3"><div class="flex items-center gap-3"><input type="checkbox" name="dispatch-vtr-check" value="${escapeHtml(v.id)}" class="w-4 h-4 accent-samu-orange"><span class="text-xs font-bold">${escapeHtml(toUpperOps(v.name))}</span></div><span class="text-[11px] font-bold text-emerald-400">DISPONÍVEL</span></label>`).join('');
             const m = document.getElementById('dispatch-modal'); m.classList.remove('hidden'); m.classList.add('flex');
@@ -1565,7 +1734,7 @@
             redirectContext = { occId, vehicleId };
             const solText = extractSolicitante(occ) || 'NÃO INFORMADO';
             document.getElementById('redirect-modal-info').innerHTML = `<div class="font-bold">${escapeHtml(toUpperOps(veh.name))}</div><div>ORIGEM: <span class="font-mono font-bold">${escapeHtml(toUpperOps(occ.id))}</span> • ${escapeHtml(toUpperOps(occ.municipio))}</div><div>SOLICITANTE: ${escapeHtml(toUpperOps(solText))}</div><div>STATUS ATUAL: <strong>${escapeHtml(toUpperOps(veh.status))}</strong></div>`;
-            document.getElementById('redirect-target-occ').innerHTML = targets.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(toUpperOps(`${t.id} • ${t.municipio} • ${t.nome} (${t.risco || 'SEM RISCO'})`))}</option>`).join('');
+            document.getElementById('redirect-target-occ').innerHTML = targets.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(toUpperOps(`${t.id} • ${t.municipio} • ${formatPatientsSummary(t)} (${t.risco || 'SEM RISCO'})`))}</option>`).join('');
             document.getElementById('redirect-reason').value = '';
             const m = document.getElementById('redirect-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
@@ -1641,7 +1810,7 @@
                     <div class="space-y-1.5">
                         <div class="flex flex-wrap justify-between items-center gap-1.5"><span class="font-mono text-xs font-bold">${escapeHtml(occ.id)}</span><div class="flex items-center gap-1.5"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(toUpperOps(occ.motivo || 'CLÍNICO'))}</span><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getRiskBadge(occ.risco)}">${escapeHtml(toUpperOps(occ.risco))}</span></div></div>
                         <p class="text-xs font-bold text-samu-orange">${escapeHtml(toUpperOps(occ.decisao))}</p>
-                        <p class="text-xs font-semibold text-white">${escapeHtml(toUpperOps(occ.nome))}</p>
+                        <p class="text-xs font-semibold text-white">${escapeHtml(toUpperOps(formatPatientsSummary(occ)))}</p>
                         <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-amber-300"><span>SOLICITANTE: <span class="text-white">${escapeHtml(toUpperOps(solText))}</span></span>${contactButtons}</div>
                         <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] space-y-1">
                             <div><span class="text-amber-400 font-bold">MOTIVO / QUEIXA:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.queixa || occ.motivo || 'NÃO INFORMADA'))}</strong></div>
@@ -1714,12 +1883,12 @@
             document.getElementById('tarm-queue-count').textContent = `${waitingMed} na fila`;
             document.getElementById('header-active-bases-count').textContent = `${fleet.filter(v => v.active).length} Bases Ativas`;
         }
-        function renderTarmQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); const linkLabel = isTarmConsultaMode() ? 'Abrir na Regulação (Consulta) →' : 'Abrir na Regulação →'; document.getElementById('tarm-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Nenhum chamado aguardando triagem médica.</div>' : waiting.map(occ => { const solText = extractSolicitante(occ) || 'NÃO INFORMADO'; const contactButtons = buildContactActionsHtml(occ.telefone, solText); return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5"><div class="flex justify-between items-center gap-2 mb-1"><span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(occ.id)}</span><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span><span class="font-mono text-[11px]" data-timer-start="${occ.createdAt}">${formatDuration(Date.now() - Number(occ.createdAt))}</span></div></div><p class="text-xs font-bold">${escapeHtml(occ.nome)}</p><div class="flex flex-wrap items-center gap-1.5 text-[11px] text-amber-300 mt-0.5"><span>Solicitante: ${escapeHtml(solText)}</span>${contactButtons}</div><p class="text-[11px] text-amber-200 truncate">Queixa: ${escapeHtml(occ.queixa || '---')}</p><p class="text-[11px] text-indigo-300 font-semibold">Origem: ${escapeHtml(occ.origem || 'Domicílio')}</p><p class="text-[11px] text-slate-400">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p><p class="text-[11px] text-amber-300">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</p><div class="mt-2 flex justify-end"><button type="button" onclick="switchTab('medico'); selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="text-xs font-bold text-samu-orange hover:underline">${linkLabel}</button></div></div>`; }).join(''); }
+        function renderTarmQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); const linkLabel = isTarmConsultaMode() ? 'Abrir na Regulação (Consulta) →' : 'Abrir na Regulação →'; document.getElementById('tarm-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Nenhum chamado aguardando triagem médica.</div>' : waiting.map(occ => { const solText = extractSolicitante(occ) || 'NÃO INFORMADO'; const contactButtons = buildContactActionsHtml(occ.telefone, solText); const pacientes = normalizePatientsList(occ.pacientes, occ.nome, occ.idade, occ.sexo); return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5"><div class="flex justify-between items-center gap-2 mb-1"><span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(occ.id)}</span><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span><span class="font-mono text-[11px]" data-timer-start="${occ.createdAt}">${formatDuration(Date.now() - Number(occ.createdAt))}</span></div></div><p class="text-xs font-bold">${escapeHtml(formatPatientsSummary(occ))}${pacientes.length > 1 ? ` <span class="text-[10px] font-mono text-sky-300">[${pacientes.length} VÍTIMAS]</span>` : ''}</p><div class="flex flex-wrap items-center gap-1.5 text-[11px] text-amber-300 mt-0.5"><span>Solicitante: ${escapeHtml(solText)}</span>${contactButtons}</div><p class="text-[11px] text-amber-200 truncate">Queixa: ${escapeHtml(occ.queixa || '---')}</p><p class="text-[11px] text-indigo-300 font-semibold">Origem: ${escapeHtml(occ.origem || 'Domicílio')}</p><p class="text-[11px] text-slate-400">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p><p class="text-[11px] text-amber-300">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</p><div class="mt-2 flex justify-end"><button type="button" onclick="switchTab('medico'); selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="text-xs font-bold text-samu-orange hover:underline">${linkLabel}</button></div></div>`; }).join(''); }
         function renderMedicoQueue() {
             const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO');
             const countEl = document.getElementById('medico-waiting-count');
             if (countEl) countEl.textContent = waiting.length;
-            document.getElementById('medico-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Fila zerada.</div>' : waiting.map(occ => `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3.5 rounded-xl border ${occ.id === selectedMedicoOccId ? 'bg-samu-orange/15 border-samu-orange' : 'bg-slate-950 border-slate-800'}"><div class="flex justify-between items-center gap-2 text-xs font-bold mb-1"><span>${escapeHtml(occ.id)}</span><span class="px-1.5 py-0.5 rounded text-[10px] border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span></div><p class="text-xs font-bold truncate">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-200 truncate">${escapeHtml(occ.queixa || occ.municipio)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p></button>`).join('');
+            document.getElementById('medico-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Fila zerada.</div>' : waiting.map(occ => `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3.5 rounded-xl border ${occ.id === selectedMedicoOccId ? 'bg-samu-orange/15 border-samu-orange' : 'bg-slate-950 border-slate-800'}"><div class="flex justify-between items-center gap-2 text-xs font-bold mb-1"><span>${escapeHtml(occ.id)}</span><span class="px-1.5 py-0.5 rounded text-[10px] border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span></div><p class="text-xs font-bold truncate">${escapeHtml(formatPatientsSummary(occ))}</p><p class="text-[11px] text-amber-200 truncate">${escapeHtml(occ.queixa || occ.municipio)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p></button>`).join('');
         }
         function renderStaffTable() { document.getElementById('staff-count-badge').textContent = `${users.length}`; document.getElementById('staff-table-body').innerHTML = users.map(u => `<tr><td class="py-2 px-3 font-bold">${escapeHtml(u.name)}</td><td class="py-2 px-3">${escapeHtml(getRoleLabel(u.role))}</td><td class="py-2 px-3 font-mono">${escapeHtml(u.username)}</td><td class="py-2 px-3">${escapeHtml(u.turno)}</td><td class="py-2 px-3">${u.active ? 'Ativo' : 'Inativo'}</td><td class="py-2 px-3"><button type="button" onclick="editStaff('${escapeHtml(u.id)}')" class="px-2 py-1 rounded bg-blue-600 text-white font-bold">Editar</button></td></tr>`).join(''); }
         function renderBasesManagement() { document.getElementById('bases-total-badge').textContent = `${fleet.length}`; document.getElementById('bases-management-list').innerHTML = fleet.map(b => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-bold">${escapeHtml(b.base)} • ${escapeHtml(b.name)}</div><div class="text-xs font-mono text-slate-400">CNES ${escapeHtml(b.cnes)} • ${escapeHtml(b.municipio)} • ${escapeHtml(b.status)}</div></div><div class="flex gap-2"><button type="button" onclick="editBase('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-blue-600 text-white text-xs font-bold">Editar</button><button type="button" onclick="toggleBaseActive('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-slate-700 text-white text-xs font-bold">${b.active ? 'Desativar' : 'Ativar'}</button></div></div>`).join(''); }
@@ -1734,18 +1903,30 @@
             document.getElementById('kpi-trote').textContent = reg ? `${trotes} (${Math.round((trotes / reg) * 100)}%)` : '0';
             const withR = occurrences.filter(o => typeof o.responseSeconds === 'number'), avg = withR.length ? Math.round(withR.reduce((a, b) => a + b.responseSeconds, 0) / withR.length) : 0;
             document.getElementById('kpi-tmr').textContent = `${String(Math.floor(avg / 60)).padStart(2, '0')}m ${String(avg % 60).padStart(2, '0')}s`;
-            document.getElementById('chart-risk').innerHTML = ['Vermelho', 'Amarelo', 'Verde', 'Azul'].map(r => { const c = occurrences.filter(o => o.risco === r).length, p = total ? Math.round((c / total) * 100) : 0; return `<div><div class="flex justify-between text-xs mb-1"><span>${r}</span><span class="font-mono">${c} (${p}%)</span></div><div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="bg-samu-orange h-full" style="width:${p}%"></div></div></div>`; }).join('');
-            document.getElementById('chart-municipalities').innerHTML = getAllMunicipalities().map(m => `<div class="flex justify-between text-xs"><span>${escapeHtml(m)}</span><span class="font-mono font-bold">${occurrences.filter(o => o.municipio === m).length}</span></div>`).join('');
-            document.getElementById('bpa-table-body').innerHTML = occurrences.length === 0 ? '<tr><td colspan="9" class="py-8 text-center text-slate-500">Nenhuma ocorrência.</td></tr>' : occurrences.map(o => {
-                const riskLabel = o.risco ? toUpperOps(o.risco) : '---';
-                const riskCell = o.risco ? `<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-extrabold border ${getRiskBadge(o.risco)}">${escapeHtml(riskLabel)}</span>` : '<span class="text-slate-500">---</span>';
-                return `<tr><td class="py-2 px-3 font-mono font-bold">${escapeHtml(o.id)}</td><td class="py-2 px-3 font-mono">${formatTime(o.createdAt)}</td><td class="py-2 px-3">${escapeHtml(o.municipio)}</td><td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 text-[10px] font-semibold mr-1">${escapeHtml(o.origem || 'Domicílio')}</span><strong>${escapeHtml(o.nome)}</strong><div class="text-[11px] text-amber-300">Solicitante: ${escapeHtml(extractSolicitante(o) || 'NÃO INFORMADO')}</div><div class="text-[11px] text-slate-400">${escapeHtml(o.motivo || 'Clínico')} • ${escapeHtml(o.queixa || '')}</div><div class="text-[11px] text-slate-500">${escapeHtml(formatFullAddress(o))} • Ref: ${escapeHtml(o.referencia || '---')}</div></td><td class="py-2 px-3">${riskCell}</td><td class="py-2 px-3 font-mono">${escapeHtml(o.cid || '---')}${o.cidLivre ? ' <span class="text-amber-300 text-[9px]">(LIVRE)</span>' : ''}</td><td class="py-2 px-3">${escapeHtml((o.viaturaIds || []).join(', ') || '---')}</td><td class="py-2 px-3 text-[10px]">${escapeHtml(o.tarmOperator || '---')}</td><td class="py-2 px-3">${escapeHtml(o.stage)}${o.cancelReason ? `<div class="text-[10px] text-red-400">${escapeHtml(o.cancelReason)}</div>` : ''}</td></tr>`;
+            document.getElementById('chart-risk').innerHTML = ['Vermelho', 'Amarelo', 'Verde', 'Azul'].map(r => { const c = occurrences.filter(o => o.risco === r).length, p = total ? Math.round((c / total) * 100) : 0; return `<div><div class="flex justify-between text-xs mb-1"><span>${r}</span><span class="font-mono">${c} (${p}%)</span></div><div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-samu-orange" style="width:${p}%"></div></div></div>`; }).join('');
+            const mMap = {}; occurrences.forEach(o => { mMap[o.municipio] = (mMap[o.municipio] || 0) + 1; });
+            document.getElementById('chart-municipalities').innerHTML = Object.entries(mMap).sort((a, b) => b[1] - a[1]).map(([m, c]) => `<div class="flex justify-between text-xs bg-slate-950 px-3 py-2 rounded-lg border border-slate-800"><span>${escapeHtml(m)}</span><span class="font-mono font-bold text-samu-orange">${c}</span></div>`).join('') || '<p class="text-xs text-slate-500">Sem registros.</p>';
+            document.getElementById('bpa-table-body').innerHTML = occurrences.map(o => {
+                const vIds = Array.isArray(o.viaturaIds) ? o.viaturaIds : (o.viaturaId ? [o.viaturaId] : []);
+                const vNames = vIds.map(id => { const v = fleet.find(x => x.id === id); return v ? v.name : id; }).join(', ') || '---';
+                const pacientes = normalizePatientsList(o.pacientes, o.nome, o.idade, o.sexo);
+                const pacientesLabel = pacientes.map((p, i) => `${i + 1}. ${p.nome} (${p.idade}/${p.sexo})`).join(' | ');
+                return `<tr><td class="py-2.5 px-3 font-mono">${escapeHtml(o.id)}</td><td class="py-2.5 px-3 font-mono">${escapeHtml(formatTime(o.createdAt))}</td><td class="py-2.5 px-3">${escapeHtml(o.municipio)}</td><td class="py-2.5 px-3"><div class="font-bold text-indigo-300">${escapeHtml(o.origem || 'Domicílio')}</div><div class="font-bold text-white">${escapeHtml(pacientesLabel)}</div><div class="text-[11px] text-amber-300">Sol: ${escapeHtml(extractSolicitante(o) || '---')}</div><div class="text-[11px] text-slate-300">${escapeHtml(formatFullAddress(o))}</div><div class="text-[11px] text-amber-200">${escapeHtml(o.motivo)} • ${escapeHtml(o.queixa || '')}</div></td><td class="py-2.5 px-3">${escapeHtml(o.risco || '---')}</td><td class="py-2.5 px-3 font-mono">${escapeHtml(o.cid || '---')}${o.cidLivre ? ' (LIVRE)' : ''}</td><td class="py-2.5 px-3">${escapeHtml(vNames)}</td><td class="py-2.5 px-3 text-[11px]">TARM: ${escapeHtml(o.tarmOperator || '-')}<br>MED: ${escapeHtml(o.medicoOperator || '-')}<br>RAD: ${escapeHtml(o.radioOperator || '-')}</td><td class="py-2.5 px-3">${escapeHtml(o.stage)}${o.cancelReason ? `<div class="text-[10px] text-red-400">Motivo: ${escapeHtml(o.cancelReason)}</div>` : ''}</td></tr>`;
             }).join('');
         }
-        function exportData(format) { const blob = new Blob([format === 'json' ? JSON.stringify(occurrences, null, 2) : '\uFEFFProtocolo;Municipio;Origem;Motivo;Queixa;Endereco;Referencia;Solicitante;Paciente;CID;Destino;Status;MotivoCancelamento\n' + occurrences.map(o => [o.id, o.municipio, o.origem || 'Domicílio', o.motivo || '', o.queixa || '', formatFullAddress(o), o.referencia || '', extractSolicitante(o) || 'NÃO INFORMADO', o.nome, o.cid || '', o.destino || '', o.stage, o.cancelReason || ''].join(';')).join('\n')], { type: 'text/plain;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `BPA_SAMU_SOUSA_${Date.now()}.${format}`; a.click(); }
-        function renderAll() { renderMunicipalitySelect(); renderTopStats(); renderTarmQueue(); renderMedicoQueue(); renderMedicoTrackingList(); renderRadioAndFleet(); renderStaffTable(); renderBasesManagement(); renderMunicipalitiesManagement(); renderCidsManagement(); renderDestinationsManagement(); renderIndicators(); applyMedicalFormPermissions(); updateCatalogStatusBadges(); }
-        if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`).catch(() => {}));
-        window.onload = async function () { applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark'); renderEmblems(); document.getElementById('base-cnes').value = generateUniqueCnes(); renderAll(); updateClockAndTimers(); setInterval(updateClockAndTimers, 1000); if (currentOperator) activateAuthenticatedSession(); else document.getElementById('login-screen').classList.remove('hidden'); await syncFromServer(false); setInterval(() => { if (!document.hidden && pendingMutationCount === 0) syncFromServer(false); }, 10000); };
+        function exportData(fmt) { const data = fmt === 'json' ? JSON.stringify({ cnes: '3783618', exportedAt: new Date().toISOString(), occurrences }, null, 2) : ['Protocolo;Hora;Municipio;Origem;Solicitante;Pacientes;Endereco;Referencia;Motivo;Queixa;Risco;CID;Destino;Status', ...occurrences.map(o => { const pStr = normalizePatientsList(o.pacientes, o.nome, o.idade, o.sexo).map(p => `${p.nome} (${p.idade}/${p.sexo})`).join(' | '); return [o.id, formatTime(o.createdAt), o.municipio, o.origem || '', extractSolicitante(o) || '', pStr, formatFullAddress(o), o.referencia || '', o.motivo || '', o.queixa || '', o.risco || '', o.cid || '', o.destino || '', o.stage].join(';'); })].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: fmt === 'json' ? 'application/json' : 'text/csv;charset=utf-8;' })); a.download = `esus_samu_sousa_3783618_${Date.now()}.${fmt}`; a.click(); }
+        function renderAll() { renderTopStats(); renderMunicipalitySelect(); renderTarmQueue(); renderMedicoQueue(); renderMedicoTrackingList(); renderRadioAndFleet(); renderIndicators(); renderStaffTable(); renderBasesManagement(); renderMunicipalitiesManagement(); renderCidsManagement(); renderDestinationsManagement(); }
+
+        (async function initApp() {
+            applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark');
+            renderEmblems();
+            renderTarmPatientsUI();
+            if (!document.getElementById('base-cnes').value) document.getElementById('base-cnes').value = generateUniqueCnes();
+            if ('serviceWorker' in navigator) { try { await navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`, { scope: PWA_BASE_PATH }); } catch (_) {} }
+            renderAll(); updateClockAndTimers(); setInterval(updateClockAndTimers, 1000);
+            if (hasConfiguredBackend()) { await syncFromServer(false); setInterval(() => { if (!document.hidden && pendingMutationCount === 0) syncFromServer(false); }, 15000); }
+            if (currentOperator) activateAuthenticatedSession();
+        })();
     </script>
 </body>
 </html>
