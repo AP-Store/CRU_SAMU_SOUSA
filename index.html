@@ -157,7 +157,7 @@
         <nav class="bg-slate-50 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800/80 px-4">
             <div class="max-w-[1600px] mx-auto flex overflow-x-auto no-scrollbar gap-1.5 py-1.5">
                 <button type="button" onclick="switchTab('tarm')" id="tab-tarm" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-headset"></i><span>1. TARM (Atendimento 192)</span></button>
-                <button type="button" onclick="switchTab('medico')" id="tab-medico" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-user-doctor"></i><span>2. Médico Regulador</span><span id="badge-medico" class="ml-1 px-2 py-0.5 text-[11px] font-mono rounded-full bg-red-600 text-white font-bold">0</span></button>
+                <button type="button" onclick="switchTab('medico')" id="tab-medico" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-user-doctor"></i><span>2. Médico Regulador</span><span id="badge-medico" class="ml-1 px-2 py-0.5 text-[11px] font-mono rounded-full bg-red-600 text-white font-bold">0</span><span id="badge-medico-acompanhamento" class="px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-sky-600 text-white font-bold" title="Em acompanhamento / pós-atendimento">0</span></button>
                 <button type="button" onclick="switchTab('radio')" id="tab-radio" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-walkie-talkie"></i><span>3. Rádio Operador & Frota</span><span id="badge-radio" class="ml-1 px-2 py-0.5 text-[11px] font-mono rounded-full bg-amber-600 text-white font-bold">0</span></button>
                 <button type="button" onclick="switchTab('indicadores')" id="tab-indicadores" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-chart-pie"></i><span>4. Indicadores BPA / DATASUS</span></button>
                 <button type="button" onclick="switchTab('adm')" id="tab-adm" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition"><i class="fa-solid fa-user-gear"></i><span>5. Gestão ADM</span></button>
@@ -218,17 +218,34 @@
 
         <!-- MÉDICO -->
         <section id="view-medico" class="view-section ops-uppercase hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
-                <h2 class="text-base font-bold border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">Aguardando Decisão Médica</h2>
-                <div id="medico-queue-list" class="space-y-3 overflow-y-auto max-h-[650px] pr-1 flex-1"></div>
+            <!-- Coluna esquerda: Fila para regular -->
+            <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+                    <h2 class="text-sm sm:text-base font-bold">Aguardando Regulação</h2>
+                    <span id="medico-waiting-count" class="px-2 py-0.5 rounded-lg bg-red-500/15 text-red-400 font-mono text-xs font-bold">0</span>
+                </div>
+                <div id="medico-queue-list" class="space-y-3 overflow-y-auto max-h-[680px] pr-1 flex-1"></div>
             </div>
-            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+
+            <!-- Coluna central: Ficha / Regulação Médica -->
+            <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
                 <div id="medico-readonly-banner" class="hidden mb-4 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-200 flex items-center gap-2">
                     <i class="fa-solid fa-lock shrink-0"></i>
                     <span>MODO CONSULTA (TARM): VOCÊ PODE ACESSAR E VISUALIZAR A FICHA NA TELA DO MÉDICO, MAS NÃO PODE PREENCHER/VALIDAR REGULAÇÃO NEM ENVIAR PARA O RÁDIO.</span>
                 </div>
-                <div id="medico-empty-state" class="min-h-[450px] flex flex-col items-center justify-center text-center p-8"><h3 class="text-lg font-bold">Nenhuma Ocorrência Selecionada</h3><p class="text-sm text-slate-500 mt-1">Clique em um chamado na fila à esquerda.</p></div>
+                <div id="medico-empty-state" class="min-h-[450px] flex flex-col items-center justify-center text-center p-8">
+                    <h3 class="text-lg font-bold">Nenhuma Ocorrência Selecionada</h3>
+                    <p class="text-sm text-slate-500 mt-1">Clique em um chamado na fila à esquerda ou em uma ocorrência em acompanhamento à direita.</p>
+                </div>
                 <form id="form-medico" onsubmit="handleMedicalRegulation(event)" class="hidden space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span id="med-stage-pill" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">AGUARDANDO REGULAÇÃO</span>
+                            <span id="med-vtr-summary-pill" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-mono bg-sky-500/15 text-sky-300 border border-sky-500/40"></span>
+                        </div>
+                        <button type="button" onclick="clearMedicoSelection()" class="text-xs font-bold text-slate-400 hover:text-white"><i class="fa-solid fa-xmark mr-1"></i>Fechar Ficha</button>
+                    </div>
+
                     <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
                             <div class="flex flex-wrap items-center gap-2"><span id="med-proto" class="px-2.5 py-1 rounded bg-blue-950 text-blue-300 font-mono text-xs font-bold">#SAMU</span><span id="med-motivo" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-semibold">Clínico</span><span id="med-origem" class="px-2.5 py-1 rounded bg-indigo-950 text-indigo-300 text-xs font-semibold">Domicílio</span><span id="med-municipio" class="px-2.5 py-1 rounded bg-amber-950 text-amber-300 text-xs font-semibold">Sousa</span></div>
@@ -240,6 +257,7 @@
                         </div>
                         <div><div class="flex justify-between text-xs text-slate-400"><span>Relato / Motivo TARM:</span><span id="med-tarm-author" class="font-mono">---</span></div><p id="med-queixa-tarm" class="text-sm bg-amber-950/20 border border-amber-900/40 rounded-lg p-2.5 mt-1">---</p></div>
                     </div>
+
                     <div id="medico-clinical-fields" class="space-y-5">
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div><label class="block text-[11px] mb-1">Glasgow</label><select id="med-consciencia" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs"><option value="Lúcido / Orientado (15)">Lúcido / Orientado (15)</option><option value="Sonolento / Confuso (12-14)">Sonolento / Confuso (12-14)</option><option value="Torporoso (9-11)">Torporoso (9-11)</option><option value="Inconsciente / Coma (<=8)">Inconsciente / Coma (&le;8)</option></select></div>
@@ -295,8 +313,41 @@
                         </div>
                         <div><label class="block text-xs font-semibold mb-1">Parecer Médico *</label><textarea id="med-parecer" rows="2" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea></div>
                     </div>
-                    <div id="medico-submit-wrapper" class="flex justify-end"><button type="submit" id="btn-validar-regulacao" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-check-double"></i> Validar Regulação Médica</button></div>
+
+                    <!-- Acompanhamento Clínico / Condutas Pós-Despacho (disponível após envio ao Rádio e na finalização) -->
+                    <div id="medico-followup-panel" class="hidden bg-slate-950/90 border border-sky-500/40 rounded-xl p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs font-extrabold text-sky-300 flex items-center gap-1.5"><i class="fa-solid fa-notes-medical"></i><span>Anotações Clínicas, Condutas Repassadas & Intercorrências</span></h4>
+                            <span id="med-followup-vtr-status" class="text-[11px] font-mono text-emerald-400">---</span>
+                        </div>
+                        <div id="med-clinical-notes-log" class="space-y-2 max-h-44 overflow-y-auto pr-1 text-xs"></div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="med-clinical-note-input" placeholder="Ex: Conduta repassada (O2 5L, AAS 300mg), evolução, intercorrência..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-sky-400">
+                            <button type="button" id="btn-add-clinical-note" onclick="handleAddMedicalClinicalNote()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shrink-0"><i class="fa-solid fa-plus mr-1"></i>Registrar Anotação</button>
+                        </div>
+                    </div>
+
+                    <div id="medico-submit-wrapper" class="flex flex-wrap justify-end gap-2.5">
+                        <button type="submit" id="btn-validar-regulacao" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-check-double"></i> Validar Regulação Médica</button>
+                        <button type="button" id="btn-finalizar-regulacao-pos" onclick="handleFinalizeMedicalOccurrence()" class="hidden px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg"><i class="fa-solid fa-flag-checkered mr-1.5"></i>Finalizar Regulação & Condutas</button>
+                    </div>
                 </form>
+            </div>
+
+            <!-- Coluna direita: Bloco de Acompanhamento da VTR & Pós-Chegada na Base -->
+            <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-sky-300 flex items-center gap-1.5"><i class="fa-solid fa-truck-medical"></i><span>Acompanhamento VTR</span></h2>
+                        <p class="text-[10px] text-slate-400">Enviadas ao Rádio & Pós-Base</p>
+                    </div>
+                    <span id="medico-tracking-count" class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 font-mono text-xs font-bold">0</span>
+                </div>
+                <div class="flex gap-1.5 mb-3">
+                    <button type="button" id="med-track-filter-all" onclick="setMedicoTrackingFilter('TODOS')" class="flex-1 py-1.5 rounded-lg text-[10px] font-extrabold bg-sky-600 text-white">TODAS</button>
+                    <button type="button" id="med-track-filter-pending" onclick="setMedicoTrackingFilter('PENDENTE_FECHAMENTO')" class="flex-1 py-1.5 rounded-lg text-[10px] font-extrabold bg-slate-800 text-slate-300">PÓS-BASE</button>
+                </div>
+                <div id="medico-tracking-list" class="space-y-3 overflow-y-auto max-h-[620px] pr-1 flex-1"></div>
             </div>
         </section>
 
@@ -609,6 +660,7 @@
         const FLEET_REASON_REQUIRED_STATUSES = new Set(['Baixada', 'Indisponível']);
         const FLEET_ALL_STATUSES = ['Disponível na Base', 'Despachada (QTI)', 'No Local (QTH)', 'Em Transporte para Destino', 'Retornando (QTA)', 'Indisponível', 'Baixada', 'Manutenção'];
         let fleetStatusFilter = 'TODOS';
+        let medicoTrackingFilter = 'TODOS';
         let pendingFleetStatusContext = null;
         let pendingSupportOccId = null;
         let pendingCancelOccId = null;
@@ -625,6 +677,31 @@
         function blockUnauthorizedAction(title, msg) {
             openConfirmModal(toUpperOps(title || 'ACESSO RESTRITO'), toUpperOps(msg || 'SEU PERFIL NÃO POSSUI PERMISSÃO PARA EXECUTAR ESTA AÇÃO.'), null, 'ENTENDI');
         }
+
+        /* === REGRAS DE FLUXO MÉDICO <-> RÁDIO === */
+        function isMedicalTrackingOccurrence(occ) {
+            if (!occ || isClosingDecision(occ.decisao)) return false;
+            return occ.stage === 'AGUARDANDO_DESPACHO' || occ.stage === 'EM_MISSAO' || occ.stage === 'AGUARDANDO_ENCERRAMENTO_MEDICO';
+        }
+        function isPendingMedicalClosure(occ) {
+            return Boolean(occ && occ.stage === 'AGUARDANDO_ENCERRAMENTO_MEDICO');
+        }
+        function getOccurrenceVtrStatusSummary(occ) {
+            if (!occ) return 'SEM VIATURA';
+            const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
+            const linked = fleet.filter(v => v.active && (v.currentOccId === occ.id || vIds.includes(v.id)));
+            if (linked.length > 0) {
+                return linked.map(v => `${v.name}: ${v.status}`).join(' • ');
+            }
+            if (occ.stage === 'AGUARDANDO_ENCERRAMENTO_MEDICO') {
+                return 'CHEGADA NA BASE REGISTRADA • VTR LIBERADA';
+            }
+            if (occ.stage === 'AGUARDANDO_DESPACHO') {
+                return 'AGUARDANDO DESPACHO (QTI)';
+            }
+            return vIds.length ? `VTR: ${vIds.join(', ')}` : 'EM ACOMPANHAMENTO';
+        }
+
         function applyMedicalFormPermissions() {
             const canReg = canRegulateMedical();
             const isTarm = isTarmConsultaMode();
@@ -632,6 +709,12 @@
             const clinicalBox = document.getElementById('medico-clinical-fields');
             const submitWrap = document.getElementById('medico-submit-wrapper');
             const btnValidar = document.getElementById('btn-validar-regulacao');
+            const btnFinalizar = document.getElementById('btn-finalizar-regulacao-pos');
+            const noteInput = document.getElementById('med-clinical-note-input');
+            const noteBtn = document.getElementById('btn-add-clinical-note');
+            const occ = selectedMedicoOccId ? occurrences.find(o => o.id === selectedMedicoOccId) : null;
+            const isTrackingSelected = occ && isMedicalTrackingOccurrence(occ);
+
             if (banner) banner.classList.toggle('hidden', !isTarm);
             if (clinicalBox) {
                 clinicalBox.classList.toggle('medico-readonly-lock', !canReg);
@@ -641,7 +724,16 @@
                 });
             }
             if (submitWrap) submitWrap.classList.toggle('hidden', !canReg);
-            if (btnValidar) btnValidar.disabled = !canReg;
+            if (btnValidar) {
+                btnValidar.disabled = !canReg;
+                btnValidar.classList.toggle('hidden', Boolean(isTrackingSelected));
+            }
+            if (btnFinalizar) {
+                btnFinalizar.disabled = !canReg;
+                btnFinalizar.classList.toggle('hidden', !isTrackingSelected);
+            }
+            if (noteInput) { noteInput.disabled = !canReg; noteInput.readOnly = !canReg; }
+            if (noteBtn) noteBtn.disabled = !canReg;
         }
 
         function getMotivoBadgeStyle(motivo) {
@@ -713,6 +805,9 @@
             let supportAgencies = [];
             if (Array.isArray(raw.supportAgencies)) supportAgencies = raw.supportAgencies;
             else if (raw.supportAgenciesJson) { try { const p = JSON.parse(raw.supportAgenciesJson); if (Array.isArray(p)) supportAgencies = p; } catch (_) {} }
+            let clinicalNotes = [];
+            if (Array.isArray(raw.clinicalNotes)) clinicalNotes = raw.clinicalNotes;
+            else if (raw.clinicalNotesJson) { try { const p = JSON.parse(raw.clinicalNotesJson); if (Array.isArray(p)) clinicalNotes = p; } catch (_) {} }
             return Object.assign({}, raw, {
                 origem,
                 solicitante: extractSolicitante(raw),
@@ -723,6 +818,7 @@
                 cidLivre: Boolean(raw.cidLivre),
                 destinoLivre: Boolean(raw.destinoLivre),
                 supportAgencies,
+                clinicalNotes,
                 cancelReason: String(raw.cancelReason || '').trim(),
                 viaturaId: raw.viaturaId || (vIds[0] || null),
                 viaturaIds: vIds,
@@ -742,6 +838,7 @@
                     merged.set(String(srv.id), Object.assign({}, srv, {
                         solicitante: srv.solicitante || loc.solicitante,
                         supportAgencies: srv.supportAgencies.length ? srv.supportAgencies : loc.supportAgencies,
+                        clinicalNotes: srv.clinicalNotes.length ? srv.clinicalNotes : loc.clinicalNotes,
                         cancelReason: srv.cancelReason || loc.cancelReason,
                         origem: srv.origem || loc.origem,
                         dispatchHistory: srv.dispatchHistory.length ? srv.dispatchHistory : loc.dispatchHistory
@@ -1012,12 +1109,32 @@
                 origem: toUpperOps(origem), logradouro, bairro, referencia, endereco: `${logradouro} • ${bairro}`, motivo: toUpperOps(motivo),
                 queixa, stage: 'AGUARDANDO_MEDICO',
                 tarmOperator: toUpperOps(`${currentOperator.name} (${currentOperator.registro})`),
-                viaturaIds: [], supportAgencies: [], dispatchHistory: []
+                viaturaIds: [], supportAgencies: [], clinicalNotes: [], dispatchHistory: []
             });
             occurrences.unshift(newOcc); saveAllState(); document.getElementById('form-tarm').reset(); renderMunicipalitySelect();
             playTone('new_call'); showToast('Enviado ao Médico', `${occId} na fila de Regulação Médica.`, 'orange'); renderAll();
             await postToServer({ action: 'SAVE_OCCURRENCE', actor: `${currentOperator.name} (${currentOperator.registro})`, occurrence: newOcc });
         }
+
+        function clearMedicoSelection() {
+            selectedMedicoOccId = null;
+            document.getElementById('form-medico').classList.add('hidden');
+            document.getElementById('medico-empty-state').classList.remove('hidden');
+            renderMedicoQueue();
+            renderMedicoTrackingList();
+        }
+
+        function renderMedicoClinicalNotes(occ) {
+            const logEl = document.getElementById('med-clinical-notes-log');
+            if (!logEl) return;
+            const notes = Array.isArray(occ.clinicalNotes) ? occ.clinicalNotes : [];
+            if (notes.length === 0) {
+                logEl.innerHTML = '<div class="text-[11px] text-slate-500">Nenhuma anotação clínica ou conduta pós-despacho registrada ainda.</div>';
+                return;
+            }
+            logEl.innerHTML = notes.map(n => `<div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800"><div class="text-white font-semibold">${escapeHtml(toUpperOps(n.text || ''))}</div><div class="text-[10px] font-mono text-slate-400 mt-1">${escapeHtml(toUpperOps(n.author || 'MÉDICO'))} • ${escapeHtml(formatDateTimeShort(n.at))}</div></div>`).join('');
+        }
+
         function selectOccurrenceForDoctor(id) {
             selectedMedicoOccId = id; const occ = occurrences.find(o => o.id === id); if (!occ) return;
             document.getElementById('medico-empty-state').classList.add('hidden'); document.getElementById('form-medico').classList.remove('hidden');
@@ -1037,8 +1154,45 @@
             document.getElementById('med-destino').value = toUpperOps((occ.destino && occ.destino !== 'Não se aplica (Encerrado)') ? occ.destino : '');
             document.getElementById('med-parecer').value = toUpperOps(occ.parecer || '');
             document.getElementById('med-wait-timer').textContent = formatDuration(Date.now() - Number(occ.createdAt));
+
+            if (occ.risco) {
+                const riskEl = document.querySelector(`input[name="med-risco"][value="${occ.risco}"]`);
+                if (riskEl) riskEl.checked = true;
+            }
+            if (occ.decisao) {
+                const decEl = document.getElementById('med-decisao');
+                if (decEl) decEl.value = occ.decisao;
+            }
+
+            const stagePill = document.getElementById('med-stage-pill');
+            const vtrPill = document.getElementById('med-vtr-summary-pill');
+            const followupPanel = document.getElementById('medico-followup-panel');
+            const followupStatus = document.getElementById('med-followup-vtr-status');
+            const isTracking = isMedicalTrackingOccurrence(occ);
+
+            if (stagePill) {
+                if (occ.stage === 'AGUARDANDO_ENCERRAMENTO_MEDICO') {
+                    stagePill.textContent = 'CHEGADA NA BASE • AGUARDANDO FECHAMENTO MÉDICO';
+                    stagePill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                } else if (occ.stage === 'EM_MISSAO' || occ.stage === 'AGUARDANDO_DESPACHO') {
+                    stagePill.textContent = 'EM ACOMPANHAMENTO (RÁDIO)';
+                    stagePill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+                } else {
+                    stagePill.textContent = 'AGUARDANDO REGULAÇÃO';
+                    stagePill.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                }
+            }
+            if (vtrPill) {
+                const summary = getOccurrenceVtrStatusSummary(occ);
+                vtrPill.textContent = toUpperOps(summary);
+                vtrPill.classList.toggle('hidden', !isTracking);
+            }
+            if (followupPanel) followupPanel.classList.toggle('hidden', !isTracking);
+            if (followupStatus) followupStatus.textContent = toUpperOps(getOccurrenceVtrStatusSummary(occ));
+            renderMedicoClinicalNotes(occ);
+
             updateCatalogStatusBadges();
-            toggleDestinationField(); applyMedicalFormPermissions(); renderMedicoQueue();
+            toggleDestinationField(); applyMedicalFormPermissions(); renderMedicoQueue(); renderMedicoTrackingList();
         }
         function toggleDestinationField() { const isClosing = isClosingDecision(document.getElementById('med-decisao').value); const wrap = document.getElementById('med-destino-wrapper'); const destInput = document.getElementById('med-destino'); wrap.classList.toggle('opacity-40', isClosing); wrap.classList.toggle('pointer-events-none', isClosing); if (isClosing && destInput) destInput.value = ''; updateCatalogStatusBadges(); }
 
@@ -1065,15 +1219,117 @@
             occ.parecer = toUpperOps(document.getElementById('med-parecer').value.trim());
             occ.medicoOperator = toUpperOps(`${currentOperator.name} (${currentOperator.registro})`);
             occ.updatedAt = Date.now();
-            occ.stage = isClosing ? 'ENCERRADA' : 'AGUARDANDO_DESPACHO';
-            if (isClosing) { occ.closedAt = Date.now(); occ.viaturaId = null; occ.viaturaIds = []; }
 
-            saveAllState(); selectedMedicoOccId = null;
+            if (isClosing) {
+                occ.stage = 'ENCERRADA';
+                occ.closedAt = Date.now();
+                occ.viaturaId = null;
+                occ.viaturaIds = [];
+                selectedMedicoOccId = null;
+                document.getElementById('form-medico').classList.add('hidden');
+                document.getElementById('medico-empty-state').classList.remove('hidden');
+                showToast('Regulação Encerrada', `${occ.id} encerrada pela conduta médica.`, 'green');
+            } else {
+                occ.stage = 'AGUARDANDO_DESPACHO';
+                showToast('Enviada ao Rádio', `${occ.id} enviada ao Rádio e mantida no acompanhamento médico.`, 'green');
+            }
+
+            saveAllState();
+            renderAll();
+            if (selectedMedicoOccId) selectOccurrenceForDoctor(selectedMedicoOccId);
+            await postToServer({ action: 'SAVE_OCCURRENCE', actor: `${currentOperator.name} (${currentOperator.registro})`, occurrence: occ });
+        }
+
+        async function handleAddMedicalClinicalNote() {
+            if (!currentOperator || !selectedMedicoOccId) return;
+            if (!canRegulateMedical()) return blockUnauthorizedAction('AÇÃO BLOQUEADA', 'APENAS MÉDICO REGULADOR OU ADM.');
+            const occ = occurrences.find(o => o.id === selectedMedicoOccId);
+            const input = document.getElementById('med-clinical-note-input');
+            const text = toUpperOps((input && input.value || '').trim());
+            if (!occ || !text) return showToast('Anotação Vazia', 'Digite a conduta ou intercorrência.', 'red');
+            const author = `${currentOperator.name} (${currentOperator.registro})`;
+            occ.clinicalNotes = occ.clinicalNotes || [];
+            occ.clinicalNotes.push({ text, author, at: Date.now() });
+            occ.medicoOperator = toUpperOps(author);
+            occ.updatedAt = Date.now();
+            if (input) input.value = '';
+            saveAllState();
+            renderMedicoClinicalNotes(occ);
+            renderMedicoTrackingList();
+            showToast('Anotação Salva', `Conduta registrada em ${occ.id}.`, 'blue');
+            await postToServer({ action: 'SAVE_OCCURRENCE', actor: author, occurrence: occ });
+        }
+
+        async function handleFinalizeMedicalOccurrence() {
+            if (!currentOperator || !selectedMedicoOccId) return;
+            if (!canRegulateMedical()) return blockUnauthorizedAction('AÇÃO BLOQUEADA', 'APENAS MÉDICO REGULADOR OU ADM.');
+            const occ = occurrences.find(o => o.id === selectedMedicoOccId);
+            if (!occ) return;
+
+            const cidResult = normalizeFreeCidInput(document.getElementById('med-cid').value);
+            if (cidResult.value) { occ.cid = cidResult.value; occ.cidLivre = cidResult.isFree; }
+            const parecer = toUpperOps((document.getElementById('med-parecer').value || '').trim());
+            if (parecer) occ.parecer = parecer;
+            const pendingNote = toUpperOps((document.getElementById('med-clinical-note-input').value || '').trim());
+            const author = `${currentOperator.name} (${currentOperator.registro})`;
+            if (pendingNote) {
+                occ.clinicalNotes = occ.clinicalNotes || [];
+                occ.clinicalNotes.push({ text: pendingNote, author, at: Date.now() });
+                document.getElementById('med-clinical-note-input').value = '';
+            }
+
+            occ.stage = 'ENCERRADA';
+            occ.closedAt = Date.now();
+            occ.medicoOperator = toUpperOps(author);
+            occ.updatedAt = Date.now();
+
+            selectedMedicoOccId = null;
             document.getElementById('form-medico').classList.add('hidden');
             document.getElementById('medico-empty-state').classList.remove('hidden');
-            showToast('Regulação Validada', `${occ.id} enviada para o Rádio Operador.`, 'green');
+            saveAllState();
             renderAll();
-            await postToServer({ action: 'SAVE_OCCURRENCE', actor: `${currentOperator.name} (${currentOperator.registro})`, occurrence: occ });
+            showToast('Ocorrência Finalizada', `${occ.id} finalizada e removida da tela do médico.`, 'green');
+            await postToServer({ action: 'SAVE_OCCURRENCE', actor: author, occurrence: occ });
+        }
+
+        function setMedicoTrackingFilter(filter) {
+            medicoTrackingFilter = filter;
+            const btnAll = document.getElementById('med-track-filter-all');
+            const btnPend = document.getElementById('med-track-filter-pending');
+            if (btnAll) btnAll.className = `flex-1 py-1.5 rounded-lg text-[10px] font-extrabold ${filter === 'TODOS' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-300'}`;
+            if (btnPend) btnPend.className = `flex-1 py-1.5 rounded-lg text-[10px] font-extrabold ${filter === 'PENDENTE_FECHAMENTO' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}`;
+            renderMedicoTrackingList();
+        }
+
+        function renderMedicoTrackingList() {
+            const listEl = document.getElementById('medico-tracking-list');
+            const countEl = document.getElementById('medico-tracking-count');
+            const allTracked = occurrences.filter(isMedicalTrackingOccurrence);
+            if (countEl) countEl.textContent = allTracked.length;
+            if (!listEl) return;
+            const items = medicoTrackingFilter === 'PENDENTE_FECHAMENTO' ? allTracked.filter(isPendingMedicalClosure) : allTracked;
+            if (items.length === 0) {
+                listEl.innerHTML = '<div class="text-center py-10 text-xs text-slate-500">Nenhuma ocorrência em acompanhamento médico.</div>';
+                return;
+            }
+            listEl.innerHTML = items.map(occ => {
+                const isSelected = occ.id === selectedMedicoOccId;
+                const isPostBase = isPendingMedicalClosure(occ);
+                const notesCount = Array.isArray(occ.clinicalNotes) ? occ.clinicalNotes.length : 0;
+                const vtrSummary = getOccurrenceVtrStatusSummary(occ);
+                return `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3 rounded-xl border transition ${isSelected ? 'bg-sky-950/50 border-sky-400' : (isPostBase ? 'bg-emerald-950/25 border-emerald-500/60 hover:border-emerald-400' : 'bg-slate-950 border-slate-800 hover:border-slate-600')}">
+                    <div class="flex items-center justify-between gap-1.5 mb-1">
+                        <span class="font-mono text-[11px] font-bold text-white">${escapeHtml(occ.id)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${isPostBase ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-sky-500/20 text-sky-300 border border-sky-500/40'}">${isPostBase ? 'PÓS-BASE • FECHAR' : 'EM RÁDIO'}</span>
+                    </div>
+                    <p class="text-xs font-bold text-white truncate">${escapeHtml(occ.nome)}</p>
+                    <p class="text-[10px] font-mono text-amber-300 truncate mt-0.5">${escapeHtml(toUpperOps(vtrSummary))}</p>
+                    <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1.5">
+                        <span>${escapeHtml(occ.municipio)}</span>
+                        <span class="text-sky-300 font-semibold">${notesCount} anotação(ões)</span>
+                    </div>
+                </button>`;
+            }).join('');
         }
 
         function openRadioDetailModal(occId) {
@@ -1252,7 +1508,9 @@
         function recalculateOccurrenceStage(occ) {
             const remaining = fleet.filter(v => v.active && v.currentOccId === occ.id && v.status !== 'Disponível na Base' && !FLEET_MANUAL_STATUSES.includes(v.status)).map(v => v.id);
             occ.viaturaIds = Array.from(new Set(remaining)); occ.viaturaId = occ.viaturaIds[0] || null;
-            if (occ.stage !== 'ENCERRADA' && occ.stage !== 'CANCELADA') occ.stage = occ.viaturaIds.length > 0 ? 'EM_MISSAO' : 'AGUARDANDO_DESPACHO';
+            if (occ.stage !== 'ENCERRADA' && occ.stage !== 'CANCELADA' && occ.stage !== 'AGUARDANDO_ENCERRAMENTO_MEDICO') {
+                occ.stage = occ.viaturaIds.length > 0 ? 'EM_MISSAO' : 'AGUARDANDO_DESPACHO';
+            }
         }
         async function confirmCancelVehicle() {
             if (!cancelVehicleContext || !currentOperator || !canOperateRadio()) return;
@@ -1302,11 +1560,27 @@
                 const occ = occurrences.find(o => o.id === veh.currentOccId);
                 const flow = ['Disponível na Base', 'Despachada (QTI)', 'No Local (QTH)', 'Em Transporte para Destino', 'Retornando (QTA)'];
                 const idx = flow.indexOf(veh.status); if (idx <= 0) return;
-                if (idx < flow.length - 1) { veh.status = flow[idx + 1]; if (veh.status === 'No Local (QTH)' && occ && !occ.responseSeconds) occ.responseSeconds = Math.max(120, Math.floor((Date.now() - Number(occ.createdAt)) / 1000)); }
-                else { veh.status = 'Disponível na Base'; veh.currentOccId = null; veh.statusReason = ''; if (occ && !fleet.some(o => o.id !== veh.id && o.currentOccId === occ.id && o.status !== 'Disponível na Base' && !FLEET_MANUAL_STATUSES.includes(o.status))) { occ.stage = 'ENCERRADA'; occ.closedAt = Date.now(); } }
-                if (occ) occ.updatedAt = Date.now();
-                saveAllState(); renderAll();
                 const actor = `${currentOperator.name} (${currentOperator.registro})`;
+                if (idx < flow.length - 1) {
+                    veh.status = flow[idx + 1];
+                    if (veh.status === 'No Local (QTH)' && occ && !occ.responseSeconds) occ.responseSeconds = Math.max(120, Math.floor((Date.now() - Number(occ.createdAt)) / 1000));
+                } else {
+                    veh.status = 'Disponível na Base'; veh.currentOccId = null; veh.statusReason = ''; veh.statusChangedAt = Date.now(); veh.statusChangedBy = actor;
+                    if (occ) {
+                        occ.dispatchHistory = occ.dispatchHistory || [];
+                        occ.dispatchHistory.push({ at: Date.now(), type: 'CHEGADA_BASE_LIBERADA', vehicleId: veh.id, vehicleName: veh.name, actor });
+                        const stillInMission = fleet.some(o => o.id !== veh.id && o.currentOccId === occ.id && o.status !== 'Disponível na Base' && !FLEET_MANUAL_STATUSES.includes(o.status));
+                        if (!stillInMission) {
+                            occ.stage = 'AGUARDANDO_ENCERRAMENTO_MEDICO';
+                            occ.baseArrivalAt = Date.now();
+                        }
+                    }
+                }
+                if (occ) { occ.updatedAt = Date.now(); occ.radioOperator = actor; }
+                saveAllState(); renderAll();
+                if (occ && occ.stage === 'AGUARDANDO_ENCERRAMENTO_MEDICO') {
+                    showToast('VTR Liberada na Base', `${occ.id} saiu do Rádio e aguarda fechamento médico.`, 'blue');
+                }
                 await postToServer({ action: 'SAVE_FLEET_ITEM', actor, fleetItem: veh });
                 if (occ) await postToServer({ action: 'SAVE_OCCURRENCE', actor, occurrence: occ });
             } finally { busyVehicles.delete(vehicleId); renderRadioAndFleet(); }
@@ -1395,9 +1669,23 @@
         function getAllMunicipalities() { const s = new Set(municipalities.filter(m => m.active !== false).map(m => m.name)); fleet.forEach(b => { if (b.municipio) s.add(b.municipio); }); return Array.from(s); }
         function renderMunicipalitySelect() { const el = document.getElementById('tarm-municipio'); if (!el) return; const prev = el.value, muns = getAllMunicipalities(); el.innerHTML = muns.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join(''); if (prev && muns.includes(prev)) el.value = prev; }
         function getRiskBadge(r) { return ({ Vermelho: 'bg-red-600 text-white border-red-400', Amarelo: 'bg-amber-500 text-slate-950 border-amber-300', Verde: 'bg-emerald-500 text-slate-950 border-emerald-300', Azul: 'bg-sky-500 text-slate-950 border-sky-300' })[r] || 'bg-slate-600 text-white border-slate-500'; }
-        function renderTopStats() { document.getElementById('badge-medico').textContent = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length; document.getElementById('badge-radio').textContent = occurrences.filter(o => (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO') && !isClosingDecision(o.decisao)).length; document.getElementById('tarm-queue-count').textContent = `${occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length} na fila`; document.getElementById('header-active-bases-count').textContent = `${fleet.filter(v => v.active).length} Bases Ativas`; }
+        function renderTopStats() {
+            const waitingMed = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO').length;
+            const trackingMed = occurrences.filter(isMedicalTrackingOccurrence).length;
+            document.getElementById('badge-medico').textContent = waitingMed;
+            const badgeTrack = document.getElementById('badge-medico-acompanhamento');
+            if (badgeTrack) badgeTrack.textContent = trackingMed;
+            document.getElementById('badge-radio').textContent = occurrences.filter(o => (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO') && !isClosingDecision(o.decisao)).length;
+            document.getElementById('tarm-queue-count').textContent = `${waitingMed} na fila`;
+            document.getElementById('header-active-bases-count').textContent = `${fleet.filter(v => v.active).length} Bases Ativas`;
+        }
         function renderTarmQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); const linkLabel = isTarmConsultaMode() ? 'Abrir na Regulação (Consulta) →' : 'Abrir na Regulação →'; document.getElementById('tarm-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Nenhum chamado aguardando triagem médica.</div>' : waiting.map(occ => { const solText = extractSolicitante(occ) || 'NÃO INFORMADO'; return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5"><div class="flex justify-between items-center gap-2 mb-1"><span class="font-mono text-xs font-bold text-amber-400">${escapeHtml(occ.id)}</span><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span><span class="font-mono text-[11px]" data-timer-start="${occ.createdAt}">${formatDuration(Date.now() - Number(occ.createdAt))}</span></div></div><p class="text-xs font-bold">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-300">Solicitante: ${escapeHtml(solText)}</p><p class="text-[11px] text-amber-200 truncate">Queixa: ${escapeHtml(occ.queixa || '---')}</p><p class="text-[11px] text-indigo-300 font-semibold">Origem: ${escapeHtml(occ.origem || 'Domicílio')}</p><p class="text-[11px] text-slate-400">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p><p class="text-[11px] text-amber-300">Ref: ${escapeHtml(occ.referencia || 'Não informada')}</p><div class="mt-2 flex justify-end"><button type="button" onclick="switchTab('medico'); selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="text-xs font-bold text-samu-orange hover:underline">${linkLabel}</button></div></div>`; }).join(''); }
-        function renderMedicoQueue() { const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO'); document.getElementById('medico-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Fila zerada.</div>' : waiting.map(occ => `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3.5 rounded-xl border ${occ.id === selectedMedicoOccId ? 'bg-samu-orange/15 border-samu-orange' : 'bg-slate-950 border-slate-800'}"><div class="flex justify-between items-center gap-2 text-xs font-bold mb-1"><span>${escapeHtml(occ.id)}</span><span class="px-1.5 py-0.5 rounded text-[10px] border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span></div><p class="text-xs font-bold truncate">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-200 truncate">${escapeHtml(occ.queixa || occ.municipio)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p></button>`).join(''); }
+        function renderMedicoQueue() {
+            const waiting = occurrences.filter(o => o.stage === 'AGUARDANDO_MEDICO');
+            const countEl = document.getElementById('medico-waiting-count');
+            if (countEl) countEl.textContent = waiting.length;
+            document.getElementById('medico-queue-list').innerHTML = waiting.length === 0 ? '<div class="text-center py-12 text-xs text-slate-500">Fila zerada.</div>' : waiting.map(occ => `<button type="button" onclick="selectOccurrenceForDoctor('${escapeHtml(occ.id)}')" class="w-full text-left p-3.5 rounded-xl border ${occ.id === selectedMedicoOccId ? 'bg-samu-orange/15 border-samu-orange' : 'bg-slate-950 border-slate-800'}"><div class="flex justify-between items-center gap-2 text-xs font-bold mb-1"><span>${escapeHtml(occ.id)}</span><span class="px-1.5 py-0.5 rounded text-[10px] border ${getMotivoBadgeStyle(occ.motivo)}">${escapeHtml(occ.motivo || 'Clínico')}</span></div><p class="text-xs font-bold truncate">${escapeHtml(occ.nome)}</p><p class="text-[11px] text-amber-200 truncate">${escapeHtml(occ.queixa || occ.municipio)}</p><p class="text-[11px] text-slate-400 truncate">${escapeHtml(occ.municipio)} • ${escapeHtml(formatFullAddress(occ))}</p></button>`).join('');
+        }
         function renderStaffTable() { document.getElementById('staff-count-badge').textContent = `${users.length}`; document.getElementById('staff-table-body').innerHTML = users.map(u => `<tr><td class="py-2 px-3 font-bold">${escapeHtml(u.name)}</td><td class="py-2 px-3">${escapeHtml(getRoleLabel(u.role))}</td><td class="py-2 px-3 font-mono">${escapeHtml(u.username)}</td><td class="py-2 px-3">${escapeHtml(u.turno)}</td><td class="py-2 px-3">${u.active ? 'Ativo' : 'Inativo'}</td><td class="py-2 px-3"><button type="button" onclick="editStaff('${escapeHtml(u.id)}')" class="px-2 py-1 rounded bg-blue-600 text-white font-bold">Editar</button></td></tr>`).join(''); }
         function renderBasesManagement() { document.getElementById('bases-total-badge').textContent = `${fleet.length}`; document.getElementById('bases-management-list').innerHTML = fleet.map(b => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex flex-wrap justify-between gap-2"><div><div class="text-sm font-bold">${escapeHtml(b.base)} • ${escapeHtml(b.name)}</div><div class="text-xs font-mono text-slate-400">CNES ${escapeHtml(b.cnes)} • ${escapeHtml(b.municipio)} • ${escapeHtml(b.status)}</div></div><div class="flex gap-2"><button type="button" onclick="editBase('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-blue-600 text-white text-xs font-bold">Editar</button><button type="button" onclick="toggleBaseActive('${escapeHtml(b.id)}')" class="px-3 py-1 rounded bg-slate-700 text-white text-xs font-bold">${b.active ? 'Desativar' : 'Ativar'}</button></div></div>`).join(''); }
         function renderMunicipalitiesManagement() { document.getElementById('municipalities-count-badge').textContent = `${municipalities.length}`; document.getElementById('municipalities-list').innerHTML = municipalities.map(m => `<div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2"><div class="min-w-0"><div class="text-xs font-bold truncate">${escapeHtml(m.name)}</div><div class="text-[10px] font-mono text-slate-400">IBGE: ${escapeHtml(m.code || '---')}</div></div><button type="button" onclick="editMunicipality('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold shrink-0">Editar</button></div>`).join(''); }
@@ -1420,7 +1708,7 @@
             }).join('');
         }
         function exportData(format) { const blob = new Blob([format === 'json' ? JSON.stringify(occurrences, null, 2) : '\uFEFFProtocolo;Municipio;Origem;Motivo;Queixa;Endereco;Referencia;Solicitante;Paciente;CID;Destino;Status;MotivoCancelamento\n' + occurrences.map(o => [o.id, o.municipio, o.origem || 'Domicílio', o.motivo || '', o.queixa || '', formatFullAddress(o), o.referencia || '', extractSolicitante(o) || 'NÃO INFORMADO', o.nome, o.cid || '', o.destino || '', o.stage, o.cancelReason || ''].join(';')).join('\n')], { type: 'text/plain;charset=utf-8;' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `BPA_SAMU_SOUSA_${Date.now()}.${format}`; a.click(); }
-        function renderAll() { renderMunicipalitySelect(); renderTopStats(); renderTarmQueue(); renderMedicoQueue(); renderRadioAndFleet(); renderStaffTable(); renderBasesManagement(); renderMunicipalitiesManagement(); renderCidsManagement(); renderDestinationsManagement(); renderIndicators(); applyMedicalFormPermissions(); updateCatalogStatusBadges(); }
+        function renderAll() { renderMunicipalitySelect(); renderTopStats(); renderTarmQueue(); renderMedicoQueue(); renderMedicoTrackingList(); renderRadioAndFleet(); renderStaffTable(); renderBasesManagement(); renderMunicipalitiesManagement(); renderCidsManagement(); renderDestinationsManagement(); renderIndicators(); applyMedicalFormPermissions(); updateCatalogStatusBadges(); }
         if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register(`${PWA_BASE_PATH}sw.js`).catch(() => {}));
         window.onload = async function () { applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark'); renderEmblems(); document.getElementById('base-cnes').value = generateUniqueCnes(); renderAll(); updateClockAndTimers(); setInterval(updateClockAndTimers, 1000); if (currentOperator) activateAuthenticatedSession(); else document.getElementById('login-screen').classList.remove('hidden'); await syncFromServer(false); setInterval(() => { if (!document.hidden && pendingMutationCount === 0) syncFromServer(false); }, 10000); };
     </script>
