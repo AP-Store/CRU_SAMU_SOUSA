@@ -218,7 +218,6 @@
 
         <!-- MÉDICO -->
         <section id="view-medico" class="view-section ops-uppercase hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <!-- Coluna esquerda: Fila para regular -->
             <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col">
                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
                     <h2 class="text-sm sm:text-base font-bold">Aguardando Regulação</h2>
@@ -227,7 +226,6 @@
                 <div id="medico-queue-list" class="space-y-3 overflow-y-auto max-h-[680px] pr-1 flex-1"></div>
             </div>
 
-            <!-- Coluna central: Ficha / Regulação Médica -->
             <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
                 <div id="medico-readonly-banner" class="hidden mb-4 p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-bold text-amber-200 flex items-center gap-2">
                     <i class="fa-solid fa-lock shrink-0"></i>
@@ -266,7 +264,6 @@
                             <div><label class="block text-[11px] mb-1">SatO₂ / HGT</label><input type="text" id="med-sato2" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono"></div>
                         </div>
 
-                        <!-- CID-10 COMBOBOX LIVRE + ATALHOS -->
                         <div class="relative bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <label for="med-cid" class="text-xs font-bold text-amber-300">CID-10 * (Digite código, doença ou texto livre)</label>
@@ -314,7 +311,6 @@
                         <div><label class="block text-xs font-semibold mb-1">Parecer Médico *</label><textarea id="med-parecer" rows="2" required class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm"></textarea></div>
                     </div>
 
-                    <!-- Acompanhamento Clínico / Condutas Pós-Despacho (disponível após envio ao Rádio e na finalização) -->
                     <div id="medico-followup-panel" class="hidden bg-slate-950/90 border border-sky-500/40 rounded-xl p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="text-xs font-extrabold text-sky-300 flex items-center gap-1.5"><i class="fa-solid fa-notes-medical"></i><span>Anotações Clínicas, Condutas Repassadas & Intercorrências</span></h4>
@@ -334,7 +330,6 @@
                 </form>
             </div>
 
-            <!-- Coluna direita: Bloco de Acompanhamento da VTR & Pós-Chegada na Base -->
             <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col">
                 <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 mb-3">
                     <div>
@@ -415,7 +410,6 @@
                 <button type="button" onclick="openConfirmClearModal()" class="px-3.5 py-2 rounded-xl bg-red-950/40 text-red-300 border border-red-800/60 text-xs font-bold">Limpar Ocorrências</button>
             </div>
 
-            <!-- ADM: Profissionais -->
             <div id="adm-staff-panel" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
                     <form id="form-staff" onsubmit="handleSaveStaff(event)" class="space-y-3">
@@ -442,7 +436,6 @@
                 <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Profissionais</h3><span id="staff-count-badge" class="font-mono text-xs">0</span></div><table class="w-full text-left text-xs"><tbody id="staff-table-body" class="divide-y divide-slate-800"></tbody></table></div>
             </div>
 
-            <!-- ADM: Bases -->
             <div id="adm-bases-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
                     <form id="form-base" onsubmit="handleSaveBase(event)" class="space-y-3">
@@ -466,7 +459,6 @@
                 <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Bases</h3><span id="bases-total-badge" class="font-mono text-xs">0</span></div><div id="bases-management-list" class="space-y-3"></div></div>
             </div>
 
-            <!-- ADM: Municípios -->
             <div id="adm-municipalities-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
                     <form id="form-municipality" onsubmit="handleSaveMunicipality(event)" class="space-y-3">
@@ -484,7 +476,6 @@
                 <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">Municípios</h3><span id="municipalities-count-badge" class="font-mono text-xs">0</span></div><div id="municipalities-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div></div>
             </div>
 
-            <!-- ADM: CID-10 -->
             <div id="adm-cids-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
                     <form id="form-cid" onsubmit="handleSaveCid(event)" class="space-y-3">
@@ -502,7 +493,6 @@
                 <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5"><div class="flex justify-between mb-3"><h3 class="font-bold">CID-10</h3><span id="cids-count-badge" class="font-mono text-xs">0</span></div><div id="cids-list" class="space-y-2"></div></div>
             </div>
 
-            <!-- ADM: Unidades (PB) -->
             <div id="adm-destinations-panel" class="adm-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 h-fit">
                     <form id="form-destination" onsubmit="handleSaveDestination(event)" class="space-y-3">
@@ -678,7 +668,6 @@
             openConfirmModal(toUpperOps(title || 'ACESSO RESTRITO'), toUpperOps(msg || 'SEU PERFIL NÃO POSSUI PERMISSÃO PARA EXECUTAR ESTA AÇÃO.'), null, 'ENTENDI');
         }
 
-        /* === REGRAS DE FLUXO MÉDICO <-> RÁDIO === */
         function isMedicalTrackingOccurrence(occ) {
             if (!occ || isClosingDecision(occ.decisao)) return false;
             return occ.stage === 'AGUARDANDO_DESPACHO' || occ.stage === 'EM_MISSAO' || occ.stage === 'AGUARDANDO_ENCERRAMENTO_MEDICO';
@@ -873,7 +862,6 @@
         let selectedMedicoOccId = null, activeDispatchOccId = null, activeDispatchIsSupport = false, redirectContext = null, cancelVehicleContext = null, pendingConfirmCallback = null, isSyncing = false, pendingMutationCount = 0, deferredInstallPrompt = null, audioEnabled = true, audioCtx = null;
         const busyVehicles = new Set();
 
-        /* === COMBOBOX LIVRE (CID-10 & UNIDADE DE DESTINO) === */
         function normalizeFreeCidInput(typedValue) {
             const raw = String(typedValue || '').trim().toLocaleUpperCase('pt-BR');
             if (!raw) return { value: '', isFree: false };
@@ -1332,6 +1320,33 @@
             }).join('');
         }
 
+        function getNextMissionStepLabel(status) {
+            const map = {
+                'Despachada (QTI)': 'AVANÇAR → NO LOCAL (QTH)',
+                'No Local (QTH)': 'AVANÇAR → EM TRANSPORTE',
+                'Em Transporte para Destino': 'AVANÇAR → RETORNANDO (QTA)',
+                'Retornando (QTA)': 'AVANÇAR → CHEGADA NA BASE'
+            };
+            return map[status] || '';
+        }
+
+        async function handleModalStatusChange(occId) {
+            if (!canOperateRadio()) return blockUnauthorizedAction('ACESSO NEGADO', 'APENAS RÁDIO OPERADOR OU ADM.');
+            const occ = occurrences.find(o => o.id === occId); if (!occ) return;
+            const vIds = Array.isArray(occ.viaturaIds) ? occ.viaturaIds : (occ.viaturaId ? [occ.viaturaId] : []);
+            const missionVeh = fleet.find(v => v.active && !FLEET_MANUAL_STATUSES.includes(v.status) && (v.currentOccId === occ.id || vIds.includes(v.id)));
+            if (missionVeh) {
+                closeRadioDetailModal();
+                await advanceVehicleMission(missionVeh.id);
+                if (occurrences.some(o => o.id === occId && (o.stage === 'AGUARDANDO_DESPACHO' || o.stage === 'EM_MISSAO'))) {
+                    openRadioDetailModal(occId);
+                }
+                return;
+            }
+            closeRadioDetailModal();
+            openDispatchModal(occ.id, false);
+        }
+
         function openRadioDetailModal(occId) {
             if (!canOperateRadio()) return blockUnauthorizedAction('ACESSO NEGADO', 'APENAS RÁDIO OPERADOR OU ADM.');
             const occ = occurrences.find(o => o.id === occId); if (!occ) return;
@@ -1340,13 +1355,19 @@
             const supports = Array.isArray(occ.supportAgencies) ? occ.supportAgencies : [];
             const mapsUrl = escapeHtml(buildGoogleMapsUrl(occ));
             const solText = extractSolicitante(occ) || 'NÃO INFORMADO';
-            document.getElementById('radio-detail-title').textContent = toUpperOps(`OCORRÊNCIA ${occ.id} • ${occ.motivo || 'CLÍNICO'}`);
+            const cityText = occ.municipio || 'NÃO INFORMADO';
+            const missionVeh = fleet.find(v => v.active && !FLEET_MANUAL_STATUSES.includes(v.status) && (v.currentOccId === occ.id || vIds.includes(v.id)));
+            const statusBtnLabel = missionVeh ? getNextMissionStepLabel(missionVeh.status) : 'DESPACHAR VTR (QTI)';
+
+            document.getElementById('radio-detail-title').textContent = toUpperOps(`OCORRÊNCIA ${occ.id} • ${occ.motivo || 'CLÍNICO'} • ${cityText}`);
             document.getElementById('radio-detail-body').innerHTML = `
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+                    <div><span class="text-slate-400">CIDADE / MUNICÍPIO:</span> <strong class="text-amber-300">${escapeHtml(toUpperOps(cityText))}</strong></div>
+                    <div><span class="text-slate-400">ORIGEM:</span> <strong class="text-indigo-300">${escapeHtml(toUpperOps(occ.origem || 'DOMICÍLIO'))}</strong></div>
                     <div><span class="text-slate-400">PACIENTE:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.nome))}</strong> (${escapeHtml(toUpperOps(occ.idade || '---'))} • ${escapeHtml(toUpperOps(occ.sexo || '---'))})</div>
                     <div><span class="text-slate-400">SOLICITANTE:</span> <strong class="text-amber-300">${escapeHtml(toUpperOps(solText))}</strong></div>
                     <div><span class="text-slate-400">TELEFONE:</span> <span class="font-mono text-slate-200">${escapeHtml(toUpperOps(occ.telefone || '---'))}</span></div>
-                    <div><span class="text-slate-400">ORIGEM:</span> <strong class="text-indigo-300">${escapeHtml(toUpperOps(occ.origem || 'DOMICÍLIO'))}</strong></div>
+                    <div><span class="text-slate-400">STATUS ATUAL:</span> <strong class="text-sky-300">${escapeHtml(toUpperOps(missionVeh ? missionVeh.status : (occ.stage || 'AGUARDANDO_DESPACHO')))}</strong></div>
                     <div class="sm:col-span-2"><span class="text-slate-400">ENDEREÇO:</span> <strong class="text-white">${escapeHtml(toUpperOps(formatFullAddress(occ)))}</strong> • <span class="text-amber-300">REF: ${escapeHtml(toUpperOps(occ.referencia || '---'))}</span></div>
                     <div class="sm:col-span-2"><span class="text-amber-400 font-bold">MOTIVO / QUEIXA:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.queixa || occ.motivo || '---'))}</strong></div>
                     <div><span class="text-slate-400">RISCO / CID:</span> <strong class="text-white">${escapeHtml(toUpperOps(occ.risco || '---'))}</strong> • <span class="font-mono">${escapeHtml(toUpperOps(occ.cid || '---'))}</span>${occ.cidLivre ? ' <span class="text-amber-300 text-[10px]">(LIVRE)</span>' : ''}</div>
@@ -1364,6 +1385,7 @@
             document.getElementById('radio-detail-actions').innerHTML = `
                 <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-sky-900 hover:bg-sky-800 text-sky-200 font-bold"><i class="fa-solid fa-map-location-dot mr-1"></i>GOOGLE MAPS</a>
                 <button type="button" onclick="closeRadioDetailModal(); openSupportAgencyModal('${escapeHtml(occ.id)}')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold"><i class="fa-solid fa-shield-halved mr-1"></i>APOIO</button>
+                <button type="button" onclick="handleModalStatusChange('${escapeHtml(occ.id)}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold"><i class="fa-solid fa-arrows-rotate mr-1"></i>${escapeHtml(toUpperOps(statusBtnLabel))}</button>
                 <button type="button" onclick="closeRadioDetailModal(); openDispatchModal('${escapeHtml(occ.id)}', ${occ.stage === 'EM_MISSAO'})" class="px-3.5 py-2 rounded-xl bg-samu-orange hover:bg-orange-500 text-white font-bold">DESPACHAR VTR</button>
                 <button type="button" onclick="closeRadioDetailModal(); openCancelOccurrenceModal('${escapeHtml(occ.id)}')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold">CANCELAR OCORRÊNCIA</button>
             `;
